@@ -11,26 +11,44 @@ import { DEFAULT_INTERSTITIAL_POLICY, interstitialAllowed } from './ads';
 /**
  * AdMob ids. Google's public sample ids are the default, so development builds only ever show test
  * ads (clicking real ads of your own app gets the AdMob account closed). Release builds set the
- * real ids through VITE_ADMOB_REWARDED_ID and VITE_ADMOB_INTERSTITIAL_ID; the app id lives in
- * android/app/src/main/res/values/admob.xml.
+ * real ids through VITE_ADMOB_REWARDED_ID and VITE_ADMOB_INTERSTITIAL_ID (Android) and
+ * VITE_ADMOB_IOS_REWARDED_ID and VITE_ADMOB_IOS_INTERSTITIAL_ID (iOS); the app id lives in
+ * android/app/src/main/res/values/admob.xml and in ios/App/App/Info.plist (GADApplicationIdentifier).
  */
 export const ADMOB_TEST_IDS = {
   rewarded: 'ca-app-pub-3940256099942544/5224354917',
   interstitial: 'ca-app-pub-3940256099942544/1033173712',
 } as const;
 
+/** Google's iOS sample ad units (each platform has its own). */
+export const ADMOB_IOS_TEST_IDS = {
+  rewarded: 'ca-app-pub-3940256099942544/1712485313',
+  interstitial: 'ca-app-pub-3940256099942544/4411468910',
+} as const;
+
+export type AdPlatform = 'android' | 'ios';
+
 export interface AdMobIds {
   readonly rewarded: string;
   readonly interstitial: string;
 }
 
-export function adMobIdsFromEnv(env: {
-  VITE_ADMOB_REWARDED_ID?: string;
-  VITE_ADMOB_INTERSTITIAL_ID?: string;
-}): AdMobIds & { readonly testing: boolean } {
-  const rewarded = env.VITE_ADMOB_REWARDED_ID?.trim() || ADMOB_TEST_IDS.rewarded;
-  const interstitial = env.VITE_ADMOB_INTERSTITIAL_ID?.trim() || ADMOB_TEST_IDS.interstitial;
-  const testing = rewarded === ADMOB_TEST_IDS.rewarded || interstitial === ADMOB_TEST_IDS.interstitial;
+export function adMobIdsFromEnv(
+  env: {
+    VITE_ADMOB_REWARDED_ID?: string;
+    VITE_ADMOB_INTERSTITIAL_ID?: string;
+    VITE_ADMOB_IOS_REWARDED_ID?: string;
+    VITE_ADMOB_IOS_INTERSTITIAL_ID?: string;
+  },
+  platform: AdPlatform = 'android',
+): AdMobIds & { readonly testing: boolean } {
+  const ios = platform === 'ios';
+  const test = ios ? ADMOB_IOS_TEST_IDS : ADMOB_TEST_IDS;
+  const rewarded =
+    (ios ? env.VITE_ADMOB_IOS_REWARDED_ID : env.VITE_ADMOB_REWARDED_ID)?.trim() || test.rewarded;
+  const interstitial =
+    (ios ? env.VITE_ADMOB_IOS_INTERSTITIAL_ID : env.VITE_ADMOB_INTERSTITIAL_ID)?.trim() || test.interstitial;
+  const testing = rewarded === test.rewarded || interstitial === test.interstitial;
   return { rewarded, interstitial, testing };
 }
 
@@ -136,9 +154,23 @@ export class AdMobAdService implements AdService {
       info = await AdMob.showConsentForm();
     this.privacyOptions = String(info.privacyOptionsRequirementStatus) === 'REQUIRED';
     if (!info.canRequestAds) return false;
+    await this.askTracking();
     void this.loadRewarded();
     void this.loadInterstitial();
     return true;
+  }
+
+  /**
+   * iOS asks once whether ads may use the device's advertising id (App Tracking Transparency),
+   * after the consent form; the answer only changes how personal the ads are, never the rewards.
+   */
+  private async askTracking(): Promise<void> {
+    try {
+      const { status } = await AdMob.trackingAuthorizationStatus();
+      if (status === 'notDetermined') await AdMob.requestTrackingAuthorization();
+    } catch {
+      // Not available on this platform or version: ads load as they are.
+    }
   }
 
   private loadingRewarded = false;

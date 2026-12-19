@@ -31,6 +31,7 @@
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.2.0",
     "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
     "@capacitor/preferences": "^9.0.2",
     "@fontsource/baloo-2": "^5.3.1",
     "polygon-clipping": "^0.15.7",

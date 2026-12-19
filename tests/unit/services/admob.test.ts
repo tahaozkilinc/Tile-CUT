@@ -7,7 +7,7 @@ vi.mock('@capacitor-community/admob', () => ({
   RewardAdPluginEvents: {},
 }));
 
-const { ADMOB_TEST_IDS, adMobIdsFromEnv } = await import('../../../src/services/admob');
+const { ADMOB_TEST_IDS, ADMOB_IOS_TEST_IDS, adMobIdsFromEnv } = await import('../../../src/services/admob');
 
 describe('adMobIdsFromEnv', () => {
   it('falls back to Google test ads when no ids are set', () => {
@@ -25,5 +25,17 @@ describe('adMobIdsFromEnv', () => {
 
   it('stays in test mode while one id is still a test id', () => {
     expect(adMobIdsFromEnv({ VITE_ADMOB_REWARDED_ID: 'ca-app-pub-1/2' }).testing).toBe(true);
+  });
+
+  it('uses the iOS test ads and iOS ids on iOS', () => {
+    expect(adMobIdsFromEnv({ VITE_ADMOB_REWARDED_ID: 'ca-app-pub-1/2' }, 'ios')).toEqual({
+      ...ADMOB_IOS_TEST_IDS,
+      testing: true,
+    });
+    const ids = adMobIdsFromEnv(
+      { VITE_ADMOB_IOS_REWARDED_ID: 'ca-app-pub-1/4', VITE_ADMOB_IOS_INTERSTITIAL_ID: 'ca-app-pub-1/5' },
+      'ios',
+    );
+    expect(ids).toEqual({ rewarded: 'ca-app-pub-1/4', interstitial: 'ca-app-pub-1/5', testing: false });
   });
 });

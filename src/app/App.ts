@@ -101,8 +101,10 @@ export class App implements AppServices {
     const mode = import.meta.env.VITE_MONETIZATION ?? 'mock';
     const monetized = mode === 'mock';
     if (mode === 'admob' && Capacitor.isNativePlatform()) {
-      const admob = new AdMobAdService(adMobIdsFromEnv(import.meta.env), this.analytics, () =>
-        toast(t('ads.unavailable')),
+      const admob = new AdMobAdService(
+        adMobIdsFromEnv(import.meta.env, Capacitor.getPlatform() === 'ios' ? 'ios' : 'android'),
+        this.analytics,
+        () => toast(t('ads.unavailable')),
       );
       this.ads = admob;
       void admob.start();
