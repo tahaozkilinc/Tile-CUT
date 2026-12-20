@@ -242,7 +242,7 @@ export class LevelScreen implements Screen {
       overlay: {
         toast: (text, tone) => toast(text, tone),
         float: (x, y, text, tone) => floatText(x, y, text, tone),
-        label: (text, x, y) => this.showLabel(text, x, y),
+        label: (text, x, y, good) => this.showLabel(text, x, y, good),
         mark: (x, y) => this.showStart(x, y),
         announce,
       },
@@ -463,7 +463,9 @@ export class LevelScreen implements Screen {
     this.cutStart.classList.add('is-on');
   }
 
-  private showLabel(text: string | null, x = 0, y = 0): void {
+  private showLabel(text: string | null, x = 0, y = 0, good = false): void {
+    this.cutLabel.classList.toggle('is-good', good);
+    this.cutStart.classList.toggle('is-good', good);
     if (!text) {
       this.cutLabel.classList.remove('is-on');
       return;

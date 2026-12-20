@@ -89,7 +89,7 @@ export interface GameContext {
   readonly overlay: {
     toast(text: string, tone?: 'info' | 'warn' | 'good'): void;
     float(x: number, y: number, text: string, tone: 'perfect' | 'good' | 'miss' | 'coin'): void;
-    label(text: string | null, x?: number, y?: number): void;
+    label(text: string | null, x?: number, y?: number, good?: boolean): void;
     /** Marks where the current cut started (fixed, it does not follow the finger); no args hides it. */
     mark(x?: number, y?: number): void;
     announce(text: string): void;
@@ -125,6 +125,11 @@ interface Stroke {
 /** Whether a stroke is a deliberate cut rather than the wobble of a click. */
 /** Least time between two fit measurements of the live cut preview (ms). */
 const PREVIEW_FIT_MS = 90;
+
+interface CutPreview {
+  readonly id: string;
+  readonly cut: InterpretedCut;
+}
 const longEnough = (s: Stroke): boolean => s.reach >= MIN_CUT_PX || s.travel >= MIN_CUT_TRAVEL_PX;
 
 const decompose = (m: THREE.Matrix4): { p: THREE.Vector3; q: THREE.Quaternion; s: THREE.Vector3 } => {
@@ -469,6 +474,9 @@ export class GameController {
       this.lastFitAt = 0;
       this.lastScore = null;
       this.hadLine = false;
+      this.lastGrade = null;
+      this.lastCut = null;
+      this.wasFit = false;
     }
   }
 
@@ -514,7 +522,10 @@ export class GameController {
     }
     // A short wobble is neither a tap nor a cut: ignore it rather than cut in a random direction.
     if (!longEnough(s)) return;
-    void this.commitCut(s.samples);
+    // Cut exactly the line the player saw; re-reading the stroke after lift could pick another one.
+    const seen = this.lastCut;
+    this.lastCut = null;
+    void this.commitCut(s.samples, seen);
   }
 
   private cancelStroke(): void {
@@ -666,7 +677,7 @@ export class GameController {
     if (!keepHint) this.syncHint();
   }
 
-  private async commitCut(samples: readonly Vec2[]): Promise<void> {
+  private async commitCut(samples: readonly Vec2[], seen: CutPreview | null = null): Promise<void> {
     const id = this.activeId;
     if (!id || samples.length < 2) return;
     const rejection = this.session.canCut(id, this.tool);
@@ -674,12 +685,15 @@ export class GameController {
       this.rejectCut(rejection);
       return;
     }
-    const rough = this.session.interpret(id, this.tool, samples);
-    if (!rough) {
-      this.rejectCut('invalid');
-      return;
+    let cut = seen?.id === id ? seen.cut : null;
+    if (!cut) {
+      const rough = this.session.interpret(id, this.tool, samples);
+      if (!rough) {
+        this.rejectCut('invalid');
+        return;
+      }
+      cut = this.snapToGuide(id, rough).cut;
     }
-    const { cut } = this.snapToGuide(id, rough);
     const result = this.session.cut(id, cut, this.tool);
     if (!result.ok) {
       this.rejectCut(result.reason);
@@ -729,10 +743,6 @@ export class GameController {
     this.strokeGuide = guide;
     // Only the line itself: no fit colour, no measurements, no lit gap. Whether the cut was right
     // shows when it is made.
-    const tone: CutLineTone = guide ? 'guide' : 'idle';
-    this.cutLine.show(mesh, cut.preview, mesh.height, mesh.scale.x, tone);
-    if (guide) this.room.highlightSlot(guide.slotId, theme().cutLine[tone]);
-    else this.restoreHighlight();
     // How well the cut piece would fit, as a percentage over the start mark. Measuring is costly,
     // so it is refreshed at most every PREVIEW_FIT_MS while the line itself follows every frame.
     const now = performance.now();
@@ -742,11 +752,27 @@ export class GameController {
       for (const p of this.session.previewCut(id, cut, true)?.placements ?? [])
         if (p && (!best || p.score > best.score)) best = p;
       this.lastScore = best?.score ?? 0;
+      this.lastGrade = best ? placementGrade(best) : null;
+      this.lastSlot = best?.targetId ?? null;
     } else this.previewDirty = true;
+    this.lastCut = { id, cut };
+    // Green once the piece would pass (90% and up): line, gap and percentage all agree.
+    const fits = this.lastGrade === 'perfect' || this.lastGrade === 'good';
+    const tone: CutLineTone = fits ? (this.lastGrade as CutLineTone) : guide ? 'guide' : 'idle';
+    this.cutLine.show(mesh, cut.preview, mesh.height, mesh.scale.x, tone);
+    const slot = fits ? this.lastSlot : (guide?.slotId ?? null);
+    if (slot) this.room.highlightSlot(slot, theme().cutLine[tone]);
+    else this.restoreHighlight();
+    if (fits && !this.wasFit) this.ctx.haptics.play('select');
+    this.wasFit = fits;
     const start = this.ctx.view.toClient(this.bench.pieceToWorld(mesh, s.samples[0]));
-    this.ctx.overlay.label(`%${Math.floor((this.lastScore ?? 0) * 100)}`, start.x, start.y - 46);
+    this.ctx.overlay.label(`%${Math.floor((this.lastScore ?? 0) * 100)}`, start.x, start.y - 46, fits);
   }
 
+  private lastGrade: ReturnType<typeof placementGrade> = null;
+  private lastSlot: string | null = null;
+  private lastCut: CutPreview | null = null;
+  private wasFit = false;
   private lastFitAt = 0;
   private lastScore: number | null = null;
   private hadLine = false;

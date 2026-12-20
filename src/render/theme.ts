@@ -93,7 +93,7 @@ export const DEFAULT_THEME: SceneTheme = {
   bench: { top: palette.wood, edge: palette.woodDeep, mat: '#2f6f5e', ruler: '#20263a' },
   cutLine: {
     idle: '#ffffff',
-    perfect: palette.gold,
+    perfect: '#3ddc6e',
     good: palette.emeraldLight,
     miss: palette.orangeLight,
     guide: palette.turquoiseLight,
