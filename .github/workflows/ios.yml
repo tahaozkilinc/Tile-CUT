@@ -1,7 +1,8 @@
 # Builds the iOS app on a macOS runner.
 # - Without the App Store Connect secrets it only checks that the app compiles (simulator build).
 # - With them it archives, signs (automatic signing through the API key) and exports an
-#   App Store IPA, keeps it as a workflow artifact and, if UPLOAD_TO_TESTFLIGHT is on, uploads it.
+#   App Store IPA, keeps it as a workflow artifact and uploads it to TestFlight.
+# To run it again after adding the secrets: Actions > iOS build > latest run > Re-run all jobs.
 #
 # Secrets (Settings > Secrets and variables > Actions):
 #   APPLE_TEAM_ID   10-character Team ID (developer.apple.com > Membership)
@@ -100,7 +101,8 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          UPLOAD: ${{ github.event_name == 'workflow_dispatch' && inputs.upload_to_testflight }}
+          # Signed builds go to TestFlight, unless a manual run turns it off.
+          UPLOAD: ${{ github.event_name != 'workflow_dispatch' || inputs.upload_to_testflight }}
         run: |
           DEST=export
           if [ "$UPLOAD" = "true" ]; then DEST=upload; fi
