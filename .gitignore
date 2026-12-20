@@ -9,3 +9,4 @@ playwright-report
 *.keystore
 keystore.properties
 release/
+__pycache__/
