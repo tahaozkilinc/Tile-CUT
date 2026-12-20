@@ -21,7 +21,7 @@ on:
         default: true
   push:
     branches: [claude/modest-meitner-jr4j7a]
-    paths: ['ios/**', 'src/**', 'package.json', '.github/workflows/ios.yml']
+    paths: ['ios/**', 'src/**', 'package.json', 'scripts/ios-signing.py', '.github/workflows/ios.yml']
 
 concurrency:
   group: ios-${{ github.ref }}
