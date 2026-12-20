@@ -60,7 +60,9 @@ def call(method: str, path: str, body: dict | None = None) -> dict:
 
 
 def sh(*args: str) -> None:
-    subprocess.run(args, check=True)
+    # On failure only the command name is reported, so no password reaches the log.
+    if subprocess.run(args).returncode != 0:
+        sys.exit(f"{args[0]} {args[1]} failed.")
 
 
 def setup() -> None:
@@ -117,7 +119,12 @@ def setup() -> None:
         key,
         x509.load_der_x509_certificate(cert_der),
         None,
-        serialization.BestAvailableEncryption(password.encode()),
+        # macOS `security import` only reads the older PKCS#12 encryption (3DES, SHA-1 MAC).
+        serialization.PrivateFormat.PKCS12.encryption_builder()
+        .kdf_rounds(50000)
+        .key_cert_algorithm(pkcs12.PBES.PBESv1SHA1And3KeyTripleDESCBC)
+        .hmac_hash(hashes.SHA1())
+        .build(password.encode()),
     )
     p12_path = os.path.join(TEMP, "signing.p12")
     with open(p12_path, "wb") as f:
