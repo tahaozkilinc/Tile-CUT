@@ -647,6 +647,316 @@ const uzbekStar: Draw = (ctx, s) => {
   glaze(ctx, s, 97, 0.06);
 };
 
+// ---- Catalog tiles: fifteen more original designs ------------------------------------------------
+
+const lisbonBloom: Draw = (ctx, s) => {
+  fill(ctx, '#f4f1e8', s);
+  const c = s / 2;
+  ctx.fillStyle = '#1f4fa0';
+  around(ctx, s, 4, () => petal(ctx, 0, 0, s * 0.42, s * 0.16, 0));
+  ctx.fillStyle = '#f4f1e8';
+  around(ctx, s, 4, () => petal(ctx, 0, 0, s * 0.3, s * 0.08, 0));
+  ctx.fillStyle = '#5b86c9';
+  around(ctx, s, 4, () => petal(ctx, 0, 0, s * 0.26, s * 0.07, Math.PI / 4));
+  ctx.fillStyle = '#1f4fa0';
+  disc(ctx, c, c, s * 0.06);
+  corners(s, (x, y) => {
+    ctx.fillStyle = '#1f4fa0';
+    disc(ctx, x, y, s * 0.13);
+    ctx.fillStyle = '#f4f1e8';
+    disc(ctx, x, y, s * 0.07);
+  });
+  glaze(ctx, s, 71, 0.1);
+};
+
+const redFlora: Draw = (ctx, s) => {
+  fill(ctx, '#f3eee2', s);
+  const c = s / 2;
+  ctx.fillStyle = '#2c5aa6';
+  around(ctx, s, 8, () => petal(ctx, 0, 0, s * 0.45, s * 0.07, Math.PI / 8));
+  ctx.fillStyle = '#c8322b';
+  around(ctx, s, 6, () => petal(ctx, 0, 0, s * 0.22, s * 0.11, 0));
+  ctx.fillStyle = palette.gold;
+  disc(ctx, c, c, s * 0.05);
+  corners(s, (x, y, a) => {
+    ctx.fillStyle = '#2f8a4e';
+    petal(ctx, x, y, s * 0.2, s * 0.07, a + (Math.PI * 3) / 4);
+  });
+  glaze(ctx, s, 82, 0.1);
+};
+
+const fezStar: Draw = (ctx, s) => {
+  fill(ctx, '#f2ead8', s);
+  const c = s / 2;
+  ctx.fillStyle = '#1d3f8f';
+  star(ctx, c, c, s * 0.46, s * 0.3, 8, Math.PI / 8);
+  ctx.fillStyle = '#e07a2e';
+  star(ctx, c, c, s * 0.34, s * 0.22, 8);
+  ctx.fillStyle = '#1e9a96';
+  star(ctx, c, c, s * 0.2, s * 0.13, 8, Math.PI / 8);
+  ctx.fillStyle = '#f2ead8';
+  disc(ctx, c, c, s * 0.06);
+  corners(s, (x, y) => {
+    ctx.fillStyle = '#1e9a96';
+    poly(ctx, [
+      [x - s * 0.1, y],
+      [x, y - s * 0.1],
+      [x + s * 0.1, y],
+      [x, y + s * 0.1],
+    ]);
+    ctx.fill();
+  });
+};
+
+const damaskBlue: Draw = (ctx, s) => {
+  fill(ctx, '#eef2f7', s);
+  const c = s / 2;
+  ctx.fillStyle = '#284f94';
+  around(ctx, s, 4, () => {
+    ctx.save();
+    ctx.translate(0, -s * 0.08);
+    scrollLeaf(ctx, s * 0.32, s * 0.08, s * 0.1);
+    ctx.scale(-1, 1);
+    scrollLeaf(ctx, s * 0.32, s * 0.08, s * 0.1);
+    ctx.restore();
+  });
+  ctx.fillStyle = '#6f93cf';
+  star(ctx, c, c, s * 0.12, s * 0.05, 4, Math.PI / 4);
+  corners(s, (x, y, a) => {
+    ctx.fillStyle = '#284f94';
+    petal(ctx, x, y, s * 0.18, s * 0.06, a + (Math.PI * 3) / 4);
+  });
+};
+
+const rustOctagon: Draw = (ctx, s) => {
+  fill(ctx, '#1f6f73', s);
+  const c = s / 2;
+  const oct = (r: number) =>
+    poly(
+      ctx,
+      Array.from({ length: 8 }, (_, i) => {
+        const a = Math.PI / 8 + (i * Math.PI) / 4;
+        return [c + Math.cos(a) * r, c + Math.sin(a) * r] as const;
+      }),
+    );
+  ctx.fillStyle = '#b5532c';
+  oct(s * 0.47);
+  ctx.fill();
+  ctx.fillStyle = '#efe3cc';
+  star(ctx, c, c, s * 0.36, s * 0.24, 8);
+  ctx.fillStyle = '#1f6f73';
+  star(ctx, c, c, s * 0.22, s * 0.15, 8, Math.PI / 8);
+  ctx.fillStyle = '#b5532c';
+  disc(ctx, c, c, s * 0.06);
+};
+
+const goldStar: Draw = (ctx, s) => {
+  fill(ctx, '#173a7a', s);
+  const c = s / 2;
+  ctx.fillStyle = palette.gold;
+  star(ctx, c, c, s * 0.44, s * 0.2, 8);
+  ctx.fillStyle = '#23a3a8';
+  star(ctx, c, c, s * 0.3, s * 0.14, 8, Math.PI / 8);
+  ctx.fillStyle = '#f1e6cf';
+  disc(ctx, c, c, s * 0.08);
+  corners(s, (x, y) => {
+    ctx.fillStyle = palette.gold;
+    star(ctx, x, y, s * 0.12, s * 0.05, 4, Math.PI / 4);
+  });
+};
+
+const mandala: Draw = (ctx, s) => {
+  fill(ctx, '#f5f2ea', s);
+  const c = s / 2;
+  ctx.fillStyle = '#2d8a5c';
+  around(ctx, s, 12, () => petal(ctx, 0, 0, s * 0.44, s * 0.06, 0));
+  ctx.fillStyle = '#2a58a8';
+  around(ctx, s, 8, () => petal(ctx, 0, 0, s * 0.32, s * 0.1, Math.PI / 8));
+  ctx.fillStyle = '#9fd3c0';
+  around(ctx, s, 8, () => petal(ctx, 0, 0, s * 0.18, s * 0.06, 0));
+  ctx.fillStyle = '#2a58a8';
+  disc(ctx, c, c, s * 0.05);
+};
+
+const tulipCorner: Draw = (ctx, s) => {
+  fill(ctx, '#f6f1e4', s);
+  const c = s / 2;
+  ctx.strokeStyle = '#2f8a4e';
+  ctx.lineWidth = s * 0.02;
+  ctx.beginPath();
+  ctx.moveTo(c, s * 0.82);
+  ctx.lineTo(c, s * 0.42);
+  ctx.stroke();
+  ctx.fillStyle = '#2f8a4e';
+  petal(ctx, c, s * 0.72, s * 0.26, s * 0.07, -0.7);
+  petal(ctx, c, s * 0.72, s * 0.26, s * 0.07, 0.7);
+  ctx.fillStyle = '#cf2f2a';
+  petal(ctx, c, s * 0.46, s * 0.3, s * 0.1, 0);
+  petal(ctx, c, s * 0.46, s * 0.26, s * 0.08, -0.35);
+  petal(ctx, c, s * 0.46, s * 0.26, s * 0.08, 0.35);
+  corners(s, (x, y, a) => {
+    ctx.fillStyle = '#2a58a8';
+    ctx.beginPath();
+    ctx.arc(x, y, s * 0.16, a, a + Math.PI / 2);
+    ctx.lineTo(x, y);
+    ctx.fill();
+  });
+};
+
+const arcFlower: Draw = (ctx, s) => {
+  fill(ctx, '#f5f0e6', s);
+  const c = s / 2;
+  corners(s, (x, y) => {
+    for (const [r, col] of [
+      [0.34, '#e98a2f'],
+      [0.27, '#f5f0e6'],
+      [0.2, '#2b5fad'],
+    ] as const) {
+      ctx.fillStyle = col;
+      disc(ctx, x, y, s * r);
+    }
+  });
+  ctx.fillStyle = '#2b5fad';
+  around(ctx, s, 6, () => petal(ctx, 0, 0, s * 0.2, s * 0.09, 0));
+  ctx.fillStyle = palette.gold;
+  disc(ctx, c, c, s * 0.04);
+};
+
+const hexRings: Draw = (ctx, s) => {
+  fill(ctx, '#eef3f8', s);
+  const c = s / 2;
+  ctx.strokeStyle = '#2b5fad';
+  for (let k = 1; k <= 5; k++) {
+    const r = s * 0.09 * k;
+    ctx.lineWidth = s * (k % 2 ? 0.022 : 0.012);
+    ctx.beginPath();
+    for (let i = 0; i <= 6; i++) {
+      const a = Math.PI / 6 + (i * Math.PI) / 3;
+      const x = c + Math.cos(a) * r;
+      const y = c + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+};
+
+const chevron: Draw = (ctx, s) => {
+  fill(ctx, '#f3f6fa', s);
+  const band = s / 4;
+  for (let i = -1; i < 5; i += 1) {
+    ctx.fillStyle = i % 2 === 0 ? '#2350a0' : '#7fa5dc';
+    const y = i * band;
+    poly(ctx, [
+      [0, y],
+      [s / 2, y + band],
+      [s, y],
+      [s, y + band * 0.5],
+      [s / 2, y + band * 1.5],
+      [0, y + band * 0.5],
+    ]);
+    ctx.fill();
+  }
+};
+
+const cubes: Draw = (ctx, s) => {
+  const h = s / 2;
+  const w = s / 2;
+  const faces = ['#f2f5f8', '#2f7fb0', '#164a7a'];
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      const x = col * w - (row % 2) * (w / 2);
+      const y = row * h * 0.75 - h * 0.25;
+      const top: [number, number][] = [
+        [x, y + h * 0.25],
+        [x + w / 2, y],
+        [x + w, y + h * 0.25],
+        [x + w / 2, y + h * 0.5],
+      ];
+      ctx.fillStyle = faces[0];
+      poly(ctx, top);
+      ctx.fill();
+      ctx.fillStyle = faces[1];
+      poly(ctx, [
+        [x, y + h * 0.25],
+        [x + w / 2, y + h * 0.5],
+        [x + w / 2, y + h],
+        [x, y + h * 0.75],
+      ]);
+      ctx.fill();
+      ctx.fillStyle = faces[2];
+      poly(ctx, [
+        [x + w, y + h * 0.25],
+        [x + w / 2, y + h * 0.5],
+        [x + w / 2, y + h],
+        [x + w, y + h * 0.75],
+      ]);
+      ctx.fill();
+    }
+  }
+};
+
+const diamondSquare: Draw = (ctx, s) => {
+  fill(ctx, '#e9edf2', s);
+  const c = s / 2;
+  ctx.fillStyle = '#7b8796';
+  poly(ctx, [
+    [c, 0],
+    [s, c],
+    [c, s],
+    [0, c],
+  ]);
+  ctx.fill();
+  ctx.fillStyle = '#244f96';
+  poly(ctx, [
+    [c, s * 0.18],
+    [s * 0.82, c],
+    [c, s * 0.82],
+    [s * 0.18, c],
+  ]);
+  ctx.fill();
+  ctx.fillStyle = '#e9edf2';
+  ctx.fillRect(s * 0.38, s * 0.38, s * 0.24, s * 0.24);
+};
+
+const fishScale: Draw = (ctx, s) => {
+  const cols = ['#1f5fae', '#22a6b3', '#f2c94c', '#f5f7fa'];
+  const r = s / 4;
+  fill(ctx, cols[3], s);
+  for (let row = -1; row < 5; row++) {
+    for (let col = -1; col < 3; col++) {
+      const x = col * 2 * r + (row % 2 ? r : 0) + r;
+      const y = row * r;
+      ctx.fillStyle = cols[(row + col + 8) % 3];
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI);
+      ctx.fill();
+      ctx.strokeStyle = cols[3];
+      ctx.lineWidth = s * 0.012;
+      ctx.stroke();
+    }
+  }
+};
+
+const confetti: Draw = (ctx, s) => {
+  fill(ctx, '#f3ecdc', s);
+  const r = seeded(2121);
+  const cols = ['#e2573b', '#2f8fd0', '#f2b632', '#3aa76d', '#8a5bc4', '#ef8aa8'];
+  for (let i = 0; i < 90; i++) {
+    ctx.fillStyle = cols[i % cols.length];
+    const x = r() * s;
+    const y = r() * s;
+    const size = s * (0.012 + r() * 0.03);
+    const a = r() * Math.PI;
+    poly(ctx, [
+      [x + Math.cos(a) * size, y + Math.sin(a) * size],
+      [x + Math.cos(a + 2.1) * size * 0.8, y + Math.sin(a + 2.1) * size * 0.8],
+      [x + Math.cos(a + 4.2) * size * 0.9, y + Math.sin(a + 4.2) * size * 0.9],
+    ]);
+    ctx.fill();
+  }
+};
+
 const DRAW: Readonly<Record<PatternId, Draw>> = {
   plain: (ctx, s) => {
     fill(ctx, '#f6f0e4', s);
@@ -1003,6 +1313,21 @@ const DRAW: Readonly<Record<PatternId, Draw>> = {
   mexicoTalavera,
   italyLemons,
   uzbekStar,
+  lisbonBloom,
+  redFlora,
+  fezStar,
+  damaskBlue,
+  rustOctagon,
+  goldStar,
+  mandala,
+  tulipCorner,
+  arcFlower,
+  hexRings,
+  chevron,
+  cubes,
+  diamondSquare,
+  fishScale,
+  confetti,
 };
 
 const cache = new Map<PatternId, THREE.CanvasTexture>();

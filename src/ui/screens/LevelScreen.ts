@@ -110,6 +110,7 @@ export class LevelScreen implements Screen {
   private readonly queueChip: HTMLElement;
   private readonly comboChip: HTMLElement;
   private readonly cutLabel: HTMLElement;
+  private readonly cutStart: HTMLElement;
   private readonly toolButtons = new Map<ToolId, HTMLButtonElement>();
   private readonly scrapBtn: HTMLButtonElement;
   private readonly hintBtn: HTMLButtonElement;
@@ -132,6 +133,7 @@ export class LevelScreen implements Screen {
     this.queueChip = h('div', { class: 'chip chip--queue is-hidden' });
     this.comboChip = h('div', { class: 'chip chip--combo is-hidden', attrs: { 'aria-hidden': 'true' } });
     this.cutLabel = h('div', { class: 'cut-label', attrs: { 'aria-hidden': 'true' } });
+    this.cutStart = h('div', { class: 'cut-start', attrs: { 'aria-hidden': 'true' } });
 
     const pause = button({
       icon: 'pause',
@@ -214,7 +216,15 @@ export class LevelScreen implements Screen {
           h('p', { class: 'bubble__text' }, h('strong', { text: customer.name }), ' ', customer.line),
         )
       : null;
-    this.root = h('div', { class: 'screen screen--level' }, hud, bubble, toolbar, this.cutLabel);
+    this.root = h(
+      'div',
+      { class: 'screen screen--level' },
+      hud,
+      bubble,
+      toolbar,
+      this.cutStart,
+      this.cutLabel,
+    );
     app.ui.appendChild(this.root);
     this.bubbleEl = bubble;
 
@@ -233,6 +243,7 @@ export class LevelScreen implements Screen {
         toast: (text, tone) => toast(text, tone),
         float: (x, y, text, tone) => floatText(x, y, text, tone),
         label: (text, x, y) => this.showLabel(text, x, y),
+        mark: (x, y) => this.showStart(x, y),
         announce,
       },
       onHud: (state) => this.updateHud(state),
@@ -440,6 +451,16 @@ export class LevelScreen implements Screen {
         className: 'panel--menu',
       });
     }, CUTS_WINDOW_DELAY_MS);
+  }
+
+  private showStart(x?: number, y?: number): void {
+    if (x === undefined || y === undefined) {
+      this.cutStart.classList.remove('is-on');
+      return;
+    }
+    const local = clientToLocal(this.root, x, y);
+    this.cutStart.style.transform = `translate(${Math.round(local.x)}px, ${Math.round(local.y)}px) translate(-50%, -50%)`;
+    this.cutStart.classList.add('is-on');
   }
 
   private showLabel(text: string | null, x = 0, y = 0): void {

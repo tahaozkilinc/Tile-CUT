@@ -44,8 +44,8 @@ export const ASSIST_PRESETS: Readonly<Record<AssistLevel, AssistSettings>> = {
  */
 export const PLAY_ASSIST: AssistSettings = {
   angleSnapDeg: 3,
-  tickSnapRadius: RULER_STEP * 0.5 + 1e-6,
-  gridSnapRadius: RULER_STEP,
+  tickSnapRadius: RULER_STEP * 0.25,
+  gridSnapRadius: 0,
   magnetRadius: 0.05,
   radiusTolerance: 0.12,
 };

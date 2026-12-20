@@ -345,6 +345,21 @@ export const tr = {
   'pattern.mexicoTalavera': 'Meksika talaverası',
   'pattern.italyLemons': 'Sicilya limonu',
   'pattern.uzbekStar': 'Özbek yıldızı',
+  'pattern.lisbonBloom': 'Lizbon çiçeği',
+  'pattern.redFlora': 'Kırmızı bahar',
+  'pattern.fezStar': 'Fes yıldızı',
+  'pattern.damaskBlue': 'Mavi damask',
+  'pattern.rustOctagon': 'Pas sekizgen',
+  'pattern.goldStar': 'Altın yıldız',
+  'pattern.mandala': 'Mandala',
+  'pattern.tulipCorner': 'Köşeli lale',
+  'pattern.arcFlower': 'Kemerli çiçek',
+  'pattern.hexRings': 'Altıgen halka',
+  'pattern.chevron': 'Zikzak',
+  'pattern.cubes': 'Küpler',
+  'pattern.diamondSquare': 'Elmas kare',
+  'pattern.fishScale': 'Balık pulu',
+  'pattern.confetti': 'Renkli mozaik',
 } as const;
 
 export type MessageKey = keyof typeof tr;

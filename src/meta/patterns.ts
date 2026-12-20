@@ -28,7 +28,22 @@ export type PatternId =
   | 'indiaOgee'
   | 'mexicoTalavera'
   | 'italyLemons'
-  | 'uzbekStar';
+  | 'uzbekStar'
+  | 'lisbonBloom'
+  | 'redFlora'
+  | 'fezStar'
+  | 'damaskBlue'
+  | 'rustOctagon'
+  | 'goldStar'
+  | 'mandala'
+  | 'tulipCorner'
+  | 'arcFlower'
+  | 'hexRings'
+  | 'chevron'
+  | 'cubes'
+  | 'diamondSquare'
+  | 'fishScale'
+  | 'confetti';
 
 /** 'world' tiles are earned with coins only. */
 export type PatternPack = 'starter' | 'anatolia' | 'modern' | 'world';
@@ -75,6 +90,22 @@ export const PATTERNS: readonly PatternDef[] = [
   { id: 'mexicoTalavera', price: 450, pack: 'world', family: 'world' },
   { id: 'italyLemons', price: 500, pack: 'world', family: 'world' },
   { id: 'uzbekStar', price: 550, pack: 'world', family: 'world' },
+  // Catalog tiles.
+  { id: 'lisbonBloom', price: 400, pack: 'world', family: 'world' },
+  { id: 'redFlora', price: 450, pack: 'world', family: 'world' },
+  { id: 'fezStar', price: 500, pack: 'world', family: 'world' },
+  { id: 'damaskBlue', price: 400, pack: 'world', family: 'world' },
+  { id: 'rustOctagon', price: 500, pack: 'world', family: 'world' },
+  { id: 'goldStar', price: 550, pack: 'world', family: 'world' },
+  { id: 'mandala', price: 500, pack: 'world', family: 'world' },
+  { id: 'tulipCorner', price: 450, pack: 'world', family: 'world' },
+  { id: 'arcFlower', price: 400, pack: 'world', family: 'world' },
+  { id: 'hexRings', price: 350, pack: 'world', family: 'world' },
+  { id: 'chevron', price: 300, pack: 'world', family: 'world' },
+  { id: 'cubes', price: 450, pack: 'world', family: 'world' },
+  { id: 'diamondSquare', price: 350, pack: 'world', family: 'world' },
+  { id: 'fishScale', price: 400, pack: 'world', family: 'world' },
+  { id: 'confetti', price: 350, pack: 'world', family: 'world' },
 ];
 
 export const DEFAULT_PATTERN: PatternId = 'plain';

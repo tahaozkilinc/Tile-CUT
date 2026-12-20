@@ -347,6 +347,24 @@
   pointer-events: none;
 }
 
+.cut-start {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  border: 3px solid var(--c-goldLight);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c-goldLight) 0 4px, rgba(20, 24, 40, 0.25) 5px);
+  box-shadow: 0 0 0 2px rgba(20, 24, 40, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cut-start.is-on {
+  opacity: 1;
+}
+
 .cut-label.is-on {
   opacity: 1;
 }

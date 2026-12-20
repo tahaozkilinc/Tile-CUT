@@ -90,6 +90,8 @@ export interface GameContext {
     toast(text: string, tone?: 'info' | 'warn' | 'good'): void;
     float(x: number, y: number, text: string, tone: 'perfect' | 'good' | 'miss' | 'coin'): void;
     label(text: string | null, x?: number, y?: number): void;
+    /** Marks where the current cut started (fixed, it does not follow the finger); no args hides it. */
+    mark(x?: number, y?: number): void;
     announce(text: string): void;
   };
   readonly onHud: (hud: HudState) => void;
@@ -121,6 +123,8 @@ interface Stroke {
 }
 
 /** Whether a stroke is a deliberate cut rather than the wobble of a click. */
+/** Least time between two fit measurements of the live cut preview (ms). */
+const PREVIEW_FIT_MS = 90;
 const longEnough = (s: Stroke): boolean => s.reach >= MIN_CUT_PX || s.travel >= MIN_CUT_TRAVEL_PX;
 
 const decompose = (m: THREE.Matrix4): { p: THREE.Vector3; q: THREE.Quaternion; s: THREE.Vector3 } => {
@@ -461,6 +465,10 @@ export class GameController {
     this.ctx.view.canvas.setPointerCapture(e.pointerId);
     if (mode === 'cut') {
       this.addSample(e);
+      if (this.activeId) this.ctx.overlay.mark(e.clientX, e.clientY);
+      this.lastFitAt = 0;
+      this.lastScore = null;
+      this.hadLine = false;
     }
   }
 
@@ -492,6 +500,7 @@ export class GameController {
     this.stroke = null;
     this.strokeGuide = null;
     this.ctx.overlay.label(null);
+    this.ctx.overlay.mark();
     this.cutLine.hide();
     this.restoreHighlight();
     const isTap = !s.moved && performance.now() - s.startTime < TAP_MAX_MS;
@@ -514,6 +523,7 @@ export class GameController {
     this.strokeGuide = null;
     this.cutLine.hide();
     this.ctx.overlay.label(null);
+    this.ctx.overlay.mark();
     this.restoreHighlight();
     if (s?.mode === 'drag' && s.grab && !this.disposed) void this.arrangeBench(0.25);
   }
@@ -705,12 +715,15 @@ export class GameController {
     if (!id || !mesh || s.samples.length < 2 || !longEnough(s)) return;
     const rough = this.session.interpret(id, this.tool, s.samples);
     if (!rough) {
+      // A stroke that briefly leaves the piece keeps the last good line, so it never blinks away.
+      if (this.lastScore !== null || this.hadLine) return;
       const raw = [s.samples[0], s.samples[s.samples.length - 1]];
       this.cutLine.show(mesh, raw, mesh.height, mesh.scale.x, 'miss');
       this.restoreHighlight();
       this.strokeGuide = null;
       return;
     }
+    this.hadLine = true;
     const { cut, guide } = this.snapToGuide(id, rough);
     if (guide && !this.strokeGuide) this.ctx.haptics.play('select');
     this.strokeGuide = guide;
@@ -720,7 +733,23 @@ export class GameController {
     this.cutLine.show(mesh, cut.preview, mesh.height, mesh.scale.x, tone);
     if (guide) this.room.highlightSlot(guide.slotId, theme().cutLine[tone]);
     else this.restoreHighlight();
+    // How well the cut piece would fit, as a percentage over the start mark. Measuring is costly,
+    // so it is refreshed at most every PREVIEW_FIT_MS while the line itself follows every frame.
+    const now = performance.now();
+    if (now - this.lastFitAt >= PREVIEW_FIT_MS) {
+      this.lastFitAt = now;
+      let best: Placement | null = null;
+      for (const p of this.session.previewCut(id, cut, true)?.placements ?? [])
+        if (p && (!best || p.score > best.score)) best = p;
+      this.lastScore = best?.score ?? 0;
+    } else this.previewDirty = true;
+    const start = this.ctx.view.toClient(this.bench.pieceToWorld(mesh, s.samples[0]));
+    this.ctx.overlay.label(`%${Math.floor((this.lastScore ?? 0) * 100)}`, start.x, start.y - 46);
   }
+
+  private lastFitAt = 0;
+  private lastScore: number | null = null;
+  private hadLine = false;
 
   // ---- Event playback ---------------------------------------------------------------------------
 
