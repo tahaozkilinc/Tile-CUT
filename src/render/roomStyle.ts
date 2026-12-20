@@ -4,20 +4,20 @@ import { DIRECTIONAL_PATTERNS } from '../meta/patterns';
 
 /** Floor patterns customers pick for each kind of room; the level seed chooses among them. */
 const ROOM_PATTERNS: Readonly<Record<RoomKind, readonly PatternId[]>> = {
-  bathroom: ['plain', 'hexagon', 'cobalt', 'scandi'],
-  kitchen: ['checker', 'terrazzo', 'plain'],
-  balcony: ['terrazzo', 'iznikStar', 'plain'],
-  hallway: ['checker', 'artDeco', 'scandi'],
-  livingRoom: ['scandi', 'terrazzo', 'hexagon'],
+  bathroom: ['plain', 'hexagon', 'cobalt', 'scandi', 'portugalScroll', 'moroccoStar'],
+  kitchen: ['checker', 'terrazzo', 'plain', 'mexicoTalavera', 'italyLemons'],
+  balcony: ['terrazzo', 'iznikStar', 'plain', 'portugalScroll'],
+  hallway: ['checker', 'artDeco', 'scandi', 'indiaOgee'],
+  livingRoom: ['scandi', 'terrazzo', 'hexagon', 'japanPine', 'turkiyeTulip'],
   pantry: ['plain', 'checker'],
   laundry: ['hexagon', 'plain'],
-  terrace: ['terrazzo', 'iznikStar'],
-  hamam: ['seljukStar', 'iznikStar', 'plain'],
-  courtyard: ['iznikStar', 'seljukStar', 'terrazzo'],
-  cafe: ['artDeco', 'checker', 'hexagon'],
-  poolside: ['cobalt', 'hexagon', 'iznikStar'],
-  shop: ['scandi', 'checker', 'terrazzo'],
-  garden: ['terrazzo', 'iznikStar'],
+  terrace: ['terrazzo', 'iznikStar', 'mexicoTalavera'],
+  hamam: ['seljukStar', 'iznikStar', 'plain', 'turkiyeTulip', 'iranMedallion'],
+  courtyard: ['iznikStar', 'seljukStar', 'terrazzo', 'uzbekStar', 'moroccoStar', 'iranMedallion'],
+  cafe: ['artDeco', 'checker', 'hexagon', 'italyLemons'],
+  poolside: ['cobalt', 'hexagon', 'iznikStar', 'uzbekStar'],
+  shop: ['scandi', 'checker', 'terrazzo', 'indiaOgee'],
+  garden: ['terrazzo', 'iznikStar', 'japanPine'],
 };
 
 /**

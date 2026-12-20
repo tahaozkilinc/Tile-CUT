@@ -41,12 +41,16 @@ const BACK_WALL_NORMAL = 0.55;
 const AO_WIDTH = 0.34;
 const OBSTACLE_AO_WIDTH = 0.2;
 const SLOT_MARKER_WIDTH = 0.055;
-const COLUMN_HEIGHT = 0.95;
+/**
+ * Free-standing columns are cut off low, like the side walls: a tall one leans back in the camera's
+ * view, so its top sat over the wrong tiles and the notch it needs looked like it was elsewhere.
+ */
+const COLUMN_HEIGHT = 0.3;
 const BOX_HEIGHT = 0.42;
 /** Wall columns rise a little above the back wall so they read as structure, not as wall. */
 const BEAM_HEIGHT = BACK_WALL_HEIGHT + 0.04;
 /** Columns on the cut-away side walls are cut away with them, so they hide no tiles behind them. */
-const BEAM_CUTAWAY_HEIGHT = LOW_WALL_HEIGHT + 0.14;
+const BEAM_CUTAWAY_HEIGHT = LOW_WALL_HEIGHT + 0.04;
 const STONE_HEIGHT = 0.2;
 const POOL_WATER_Y = -0.14;
 const WINDOW_MIN_WALL = 2;

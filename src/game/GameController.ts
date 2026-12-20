@@ -12,7 +12,7 @@ import type { Vec2 } from '../geometry/vec';
 import { distance, rotateQuarter } from '../geometry/vec';
 import { t } from '../i18n';
 import type { SolverCut, SolverStep } from '../levels/solver';
-import { guideItemsFor, solveSession } from '../levels/solver';
+import { solveSession } from '../levels/solver';
 import type { LevelDef, SlotDef, ToolId } from '../levels/types';
 import type { PatternId } from '../meta/patterns';
 import { ease, hop } from '../render/anim';
@@ -29,7 +29,7 @@ import { theme } from '../render/theme';
 import { sweepUniforms } from '../render/toonMaterial';
 import type { HapticsService } from '../services/haptics';
 import type { GuideCut } from './guides';
-import { nearestGuide, pathMiddle, sameCut } from './guides';
+import { pathMiddle, sameCut } from './guides';
 import type { LevelResult } from './scoring';
 import { computeResult } from './scoring';
 import type { CutRejection, PieceState, SessionEvent } from './LevelSession';
@@ -39,8 +39,6 @@ import { LevelSession } from './LevelSession';
 const ROOM_STAGE = { center: new THREE.Vector3(0, 0, -3.2), width: 6.8, depth: 5.8, maxScale: 1.7 };
 const BENCH_ORIGIN = new THREE.Vector3(0, -0.5, 0.5);
 const TAP_MAX_PX = 12;
-/** Least time between two fit measurements of the live cut preview (ms). */
-const PREVIEW_FIT_MS = 80;
 /** Generous so that a slow mouse click still counts as a tap. */
 const TAP_MAX_MS = 900;
 /**
@@ -61,11 +59,10 @@ const SAMPLE_SPACING = 0.012;
 const FLIGHT_S = 0.5;
 const FLIGHT_HOP = 1.3;
 const CUT_SPLIT = 0.05;
-/** The smart magnet pulls a stroke this close (tile units) onto the cut the hint shows, whatever the assist level. */
+/** A stroke this close (tile units) to the cut a paid hint shows becomes exactly that cut. */
 const HINT_SNAP = 0.22;
 const CAT_SIT_S = 6;
 const CAT_AWAY_S = 3.5;
-const CM_PER_UNIT = 30;
 
 export interface HudState {
   readonly filled: number;
@@ -93,8 +90,6 @@ export interface GameContext {
     toast(text: string, tone?: 'info' | 'warn' | 'good'): void;
     float(x: number, y: number, text: string, tone: 'perfect' | 'good' | 'miss' | 'coin'): void;
     label(text: string | null, x?: number, y?: number): void;
-    /** Marks where the finger went down for a cut and follows it ("move"), then lets go ("end"). */
-    trace(phase: 'start' | 'move' | 'end', x?: number, y?: number): void;
     announce(text: string): void;
   };
   readonly onHud: (hud: HudState) => void;
@@ -152,13 +147,11 @@ export class GameController {
   /** The hint being followed: the gap, the piece to cut and the cuts still to make, in order. */
   private hintPlan: { slotId: string; slabId: string; pieceId: string; cuts: SolverCut[] } | null = null;
   /** Clean cuts the active piece could take towards an open gap (smart magnet), cached per piece. */
-  private guideCache: { key: string; guides: GuideCut[] } | null = null;
   /** Gap the current stroke is snapped towards, for the live preview. */
   private strokeGuide: GuideCut | null = null;
   private readonly cat: CatView | null;
   private activeId: string | null = null;
   private stroke: Stroke | null = null;
-  private previewKey = '';
   private previewDirty = false;
   private locked = false;
   private finished = false;
@@ -384,34 +377,17 @@ export class GameController {
     else this.room.highlightSlot(null);
   }
 
-  /** Clean cuts that would move the piece towards an open gap; the hinted cut comes first. */
-  private guidesFor(pieceId: string): GuideCut[] {
-    const key = `${pieceId}|${this.tool}|${this.session.fills.size}|${this.session.blockedSlotId ?? ''}`;
-    if (this.guideCache?.key !== key) {
-      const guides: GuideCut[] = [];
-      for (const g of guideItemsFor(this.session, pieceId)) {
-        const cut = this.session.interpret(pieceId, this.tool, g.samples);
-        if (cut) guides.push({ slotId: g.slotId, cut });
-      }
-      this.guideCache = { key, guides };
-    }
-    return this.guideCache.guides;
-  }
-
   /**
-   * Smart magnet: a stroke close to a useful clean cut becomes exactly that cut. The pull grows
-   * with the assist level, and is strongest towards the cut the hint is showing.
+   * Only a hint the player paid for pulls a stroke onto the right cut; every other cut is exactly
+   * what the finger drew (on the ruler).
    */
   private snapToGuide(pieceId: string, cut: InterpretedCut): { cut: InterpretedCut; guide: GuideCut | null } {
     const plan = this.hintPlan;
     const hinted = plan && plan.pieceId === pieceId ? plan.cuts[0] : undefined;
-    if (hinted && sameCut(hinted.cut, cut, Math.max(HINT_SNAP, this.session.assist.magnetRadius))) {
+    if (hinted && sameCut(hinted.cut, cut, HINT_SNAP)) {
       return { cut: hinted.cut, guide: { slotId: plan?.slotId ?? '', cut: hinted.cut } };
     }
-    const radius = this.session.assist.magnetRadius;
-    if (radius <= 0) return { cut, guide: null };
-    const guide = nearestGuide(cut, this.guidesFor(pieceId), radius);
-    return guide ? { cut: guide.cut, guide } : { cut, guide: null };
+    return { cut, guide: null };
   }
 
   /** Client (CSS px) position of a point in a piece's frame; used by the autoplay test. */
@@ -485,7 +461,6 @@ export class GameController {
     this.ctx.view.canvas.setPointerCapture(e.pointerId);
     if (mode === 'cut') {
       this.addSample(e);
-      if (this.activeId) this.ctx.overlay.trace('start', e.clientX, e.clientY);
     }
   }
 
@@ -507,7 +482,6 @@ export class GameController {
     }
     const events = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e];
     for (const ce of events.length > 0 ? events : [e]) this.addSample(ce);
-    this.ctx.overlay.trace('move', e.clientX, e.clientY);
     this.previewDirty = true;
   }
 
@@ -518,10 +492,8 @@ export class GameController {
     this.stroke = null;
     this.strokeGuide = null;
     this.ctx.overlay.label(null);
-    this.ctx.overlay.trace('end');
     this.cutLine.hide();
     this.restoreHighlight();
-    this.previewKey = '';
     const isTap = !s.moved && performance.now() - s.startTime < TAP_MAX_MS;
     if (isTap) {
       void this.onTap(s.downPiece);
@@ -542,9 +514,7 @@ export class GameController {
     this.strokeGuide = null;
     this.cutLine.hide();
     this.ctx.overlay.label(null);
-    this.ctx.overlay.trace('end');
     this.restoreHighlight();
-    this.previewKey = '';
     if (s?.mode === 'drag' && s.grab && !this.disposed) void this.arrangeBench(0.25);
   }
 
@@ -739,74 +709,17 @@ export class GameController {
       this.cutLine.show(mesh, raw, mesh.height, mesh.scale.x, 'miss');
       this.restoreHighlight();
       this.strokeGuide = null;
-      this.previewKey = '';
-      this.showLabel(mesh, s.samples[s.samples.length - 1], null, null);
       return;
     }
     const { cut, guide } = this.snapToGuide(id, rough);
     if (guide && !this.strokeGuide) this.ctx.haptics.play('select');
     this.strokeGuide = guide;
-    const key = cut.path.points.map((p) => `${p.x.toFixed(4)},${p.y.toFixed(4)}`).join(';');
-    if (key === this.previewKey) {
-      this.showLabel(mesh, s.samples[s.samples.length - 1], cut, null, true);
-      return;
-    }
-    // Measuring the fit is the costly part of the preview: the line follows the finger every
-    // frame, but the fit (colour, % and lit gap) is re-measured at most every PREVIEW_FIT_MS.
-    const now = performance.now();
-    if (now - this.lastFitAt < PREVIEW_FIT_MS) {
-      this.cutLine.show(mesh, cut.preview, mesh.height, mesh.scale.x, this.lastTone);
-      this.showLabel(mesh, s.samples[s.samples.length - 1], cut, null, true);
-      this.previewDirty = true;
-      return;
-    }
-    this.lastFitAt = now;
-    this.previewKey = key;
-    const preview = this.session.previewCut(id, cut, true);
-    let best: Placement | null = null;
-    for (const p of preview?.placements ?? []) if (p && (!best || p.score > best.score)) best = p;
-    const grade = best ? placementGrade(best) : null;
-    // A cut on a guide line is right even when the piece is not finished yet (an octagon's first corner).
-    const tone: CutLineTone =
-      grade === 'perfect'
-        ? 'perfect'
-        : grade === 'good'
-          ? 'good'
-          : guide
-            ? 'guide'
-            : grade === 'miss'
-              ? 'miss'
-              : 'idle';
-    this.lastTone = tone;
+    // Only the line itself: no fit colour, no measurements, no lit gap. Whether the cut was right
+    // shows when it is made.
+    const tone: CutLineTone = guide ? 'guide' : 'idle';
     this.cutLine.show(mesh, cut.preview, mesh.height, mesh.scale.x, tone);
-    const lit = best && (grade === 'perfect' || grade === 'good') ? best.targetId : (guide?.slotId ?? null);
-    if (lit) this.room.highlightSlot(lit, theme().cutLine[tone]);
+    if (guide) this.room.highlightSlot(guide.slotId, theme().cutLine[tone]);
     else this.restoreHighlight();
-    this.lastPreviewScore = best?.score ?? null;
-    this.showLabel(mesh, s.samples[s.samples.length - 1], cut, best?.score ?? null);
-  }
-
-  private lastPreviewScore: number | null = null;
-  private lastFitAt = 0;
-  private lastTone: CutLineTone = 'idle';
-
-  private showLabel(
-    mesh: PieceMesh,
-    at: Vec2,
-    cut: InterpretedCut | null,
-    score: number | null,
-    keepScore = false,
-  ): void {
-    const pos = this.ctx.view.toClient(this.bench.pieceToWorld(mesh, at));
-    if (!cut) {
-      this.ctx.overlay.label(null);
-      return;
-    }
-    const s = keepScore ? this.lastPreviewScore : score;
-    const parts = [`${Math.round(cut.lengthUnits * CM_PER_UNIT)} cm`];
-    if (cut.kind === 'straight') parts.push(`${Math.round(cut.angleDeg)}°`);
-    if (s !== null && s >= 0.5) parts.push(`%${Math.floor(s * 100)}`);
-    this.ctx.overlay.label(parts.join('   '), pos.x, pos.y - 70);
   }
 
   // ---- Event playback ---------------------------------------------------------------------------

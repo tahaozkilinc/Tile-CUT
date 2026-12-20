@@ -31,48 +31,42 @@ const tr: StoryCopy = {
       title: "Moda'daki apartman",
       customer: 'Ayşe Teyze',
       story: 'Torunlar bayramda gelecek. Banyo pırıl pırıl olmazsa ayıp olur, evladım!',
-      lines: [
-        'Kolonyamı hazırladım, sen de fayansları hazırla.',
-        'Dikkat et evladım, eski fayanslar dedenden yaşlı.',
-      ],
+      lines: ['Fayanslar pırıl pırıl olsun!', 'Aman evladım, dikkat!'],
       thanks: 'Maşallah! Al şu lokumu da, eli boş gitme.',
     },
     {
       title: "Kadıköy'de dubleks",
       customer: 'Mehmet Bey',
       story: 'Hanım çamaşır odası istiyor, ben huzur istiyorum. İkisini de sen halledeceksin usta.',
-      lines: ['Çay demlendi, yorulunca bir köşede iç.', 'Ölçü önemli usta, hanım cetvelle kontrol eder.'],
+      lines: ['Çay hazır usta.', 'Ölçü önemli usta.'],
       thanks: 'Hanım da beğendi. Bu bir mucize!',
     },
     {
       title: "Cihangir'de çatı katı",
       customer: 'Zeynep',
       story: 'Yeni evime taşındım! Terasta kahve içmek istiyorum ama zemin buna izin vermiyor.',
-      lines: ['Kedim yok ama olsa bu terası çok severdi.', 'Fotoğrafını paylaşacağım, güzel olsun lütfen!'],
+      lines: ['Teras harika olacak!', 'Fotoğrafını çekeceğim!'],
       thanks: 'Paylaştım, herkes ustamın numarasını istiyor!',
     },
     {
       title: "Karaköy'de kafe",
       customer: 'Barista Can',
       story: 'Kafe cuma açılıyor. Kahve hazır, fincan hazır, zemin... o sende usta.',
-      lines: ['Ben köpüğe desen çizerim, sen zemine çiz.', 'Müşteriler kahveye değil zemine bakacak.'],
+      lines: ['Zemin kahve kadar güzel olsun.', 'Cuma açılıyoruz usta!'],
       thanks: 'Bu zeminde kahveler bile daha lezzetli!',
     },
     {
       title: "Bursa'da aile evi",
       customer: 'Hatice Hanım',
       story: 'Kalabalık aileyiz usta. Salonda sütunlar var, aman çocuklar çarpmasın.',
-      lines: [
-        'Dolma sardım, iş bitince sofraya buyur.',
-        'Sütunlara dikkat, rahmetli kayınpederim onlara bayılırdı.',
-      ],
+      lines: ['Sütunlara dikkat usta.', 'Sofra hazır, buyur.'],
       thanks: 'Ellerine sağlık! Sofra hazır, buyur otur.',
     },
     {
       title: 'Çarşıda dükkân',
       customer: 'Rıza Usta',
       story: 'Kırk yıldır bu dükkândayım, zemin de kırk yaşında. İkimiz de yenilenmeyi hak ettik.',
-      lines: ['Pazarlık yapmam ama çay ısmarlarım.', 'Köşesi kırık fayansı atma usta, işe yarar.'],
+      lines: ['Kırık fayansı atma usta.', 'Çayın benden.'],
       thanks: 'Kırk yılda böyle zemin görmedim!',
     },
     {
@@ -80,107 +74,98 @@ const tr: StoryCopy = {
       customer: 'Selin',
       story:
         'Cumartesi havuz başında parti var! Havuzun kenarı kıvrım kıvrım, sen eğri kesmeyi bilirsin değil mi?',
-      lines: ['Havuz yuvarlak, fayans kare. Gerisi sende usta.', 'Islak zemin, kaygan iş. Aman dikkat!'],
+      lines: ['Havuz yuvarlak, dikkat!', 'Zemin kaygan, yavaş!'],
       thanks: 'Bu parti senin şerefine usta!',
     },
     {
       title: "Ayvalık'ta taş ev",
       customer: 'Kemal Kaptan',
       story: 'Denizde kırk yıl, karada bir banyo. Cam fayans istiyorum, deniz gibi parlasın.',
-      lines: ['Cam tek kesim kaldırır, iyi nişan al.', 'Rüzgâr pupa yelken, kesim dümdüz olsun.'],
+      lines: ['Tek kesim, iyi nişan al.', 'Kesim dümdüz olsun.'],
       thanks: 'Yelkenler fora! Banyo gemi gibi tertemiz.',
     },
     {
       title: 'Mahalle hamamı',
       customer: 'Nurettin Ağa',
       story: 'Hamamın göbek taşı yorgun, kurnalar küskün. Bir usta eli değsin istiyorum.',
-      lines: ['Buhar bol, acele yok. Hamam işi sabır işi.', 'Kubbeden su damlar, fayans sağlam olsun.'],
+      lines: ['Hamam işi sabır işi.', 'Acele yok usta.'],
       thanks: 'Kese de köpük de benden, hamam bugün senin!',
     },
     {
       title: "Balat'ta kedili kafe",
       customer: 'Elif',
       story: 'Kafenin asıl patronu kedimiz Pamuk. Nereye oturursa orası onun. Sen etrafından dolaş usta.',
-      lines: [
-        'Pamuk bir boşluğa kurulursa biraz bekle, kalkar.',
-        'Mama kabını ıslatmazsan Pamuk seni sever.',
-      ],
+      lines: ["Pamuk'a dikkat!", 'Pamuk seni sevdi.'],
       thanks: 'Pamuk bile mırladı. Bu bir onay!',
     },
     {
       title: 'Muayenehane katı',
       customer: 'Doktor Orhan',
       story: 'Borular her yerde, tesisatçı kaçtı. Delikli fayans lazım, tek seferde ve tertemiz.',
-      lines: ['Milim milim ölç, ameliyat gibi.', 'Sen lazerle kes, ben neşterle keserim.'],
+      lines: ['Milim milim ölç.', 'Ameliyat gibi titiz ol.'],
       thanks: 'Teşhis: kusursuz zemin. Tedavi: gerek yok.',
     },
     {
       title: 'Mahalle camisinin avlusu',
       customer: 'Muhtar Fikret Bey',
       story: 'Bayramdan önce cami avlusunun taşları yenilenmeli. Cemaat bekliyor, mahalle sana güveniyor.',
-      lines: ['Şadırvanın etrafına özen göster usta.', 'Avludan herkes geçer, sağlam olsun.'],
+      lines: ['Şadırvana özen göster.', 'Sağlam olsun usta.'],
       thanks: 'Mahalle adına teşekkürler usta, eline sağlık.',
     },
     {
       title: 'Kaplıca oteli',
       customer: 'Defne Hanım',
       story: 'Kaplıca suyu şifalı ama zemin hasta. Hamam da havuz da senden şifa bekliyor.',
-      lines: ['Sıcak su, sıcak çay, sakin usta.', 'Misafirler terlikle yürür, kenarlar düzgün olsun.'],
+      lines: ['Kenarlar düzgün olsun.', 'Çayın sıcak usta.'],
       thanks: 'Misafirler seni soruyor, kartını bırak!',
     },
     {
       title: 'Köşedeki pastane',
       customer: 'Gül Abla',
       story: 'Vitrinim tatlı, zeminim acı. Şeker gibi bir zemin yap, baklava benden.',
-      lines: ['Fırın sıcak, sen de tempoyu düşürme.', 'Pasta kreması gibi pürüzsüz olsun.'],
+      lines: ['Pürüzsüz olsun usta.', 'Tempo düşmesin!'],
       thanks: 'Baklavan paketlendi, afiyet olsun usta!',
     },
     {
       title: 'Eski konak avlusu',
       customer: 'Saffet Bey',
       story: 'Bu konak üç kuşaktır bizde. Avlu taşları dedemin dedesinden kalma. Onları mahcup etme usta.',
-      lines: ['Havuzun kenarı nazlıdır, yavaş kes.', 'Bahçede güller var, tozu onlara sıçratma.'],
+      lines: ['Yavaş kes usta.', 'Güllere dikkat!'],
       thanks: 'Dedelerim görse gurur duyardı.',
     },
     {
       title: 'Yeni evlilerin evi',
       customer: 'Ece',
       story: "Deniz'le yeni evlendik. Bütçe az, hayal çok. Fireyi az tut usta, düğün borcu var.",
-      lines: [
-        'Deniz mutfağı, ben banyoyu seçtim. Kavga yok, desen sende.',
-        'Artan parçaları sakla, belki raf yaparız.',
-      ],
+      lines: ['Desen sende usta.', 'Artanları sakla.'],
       thanks: 'Bu evde kavga etmek imkânsız, çok güzel oldu!',
     },
     {
       title: 'Butik otel',
       customer: 'Bora Bey',
       story: 'Otelin yıldızı sensin usta. Havuz, teras, bahçe; misafirler sezon başında geliyor.',
-      lines: ['Turistler fotoğraf çekecek, açılar düzgün olsun.', 'Güneş batmadan bitirelim mi?'],
+      lines: ['Açılar düzgün olsun.', 'Güneş batmadan bitsin!'],
       thanks: 'Sayende otele bir yıldız daha ekledik!',
     },
     {
       title: 'Tarihi hamam restorasyonu',
       customer: 'Mimar Leyla',
       story: 'Beş yüz yıllık hamamı ayağa kaldırıyoruz. Her taş belgeli, her kesim önemli.',
-      lines: ['Çizimler bende, ustalık sende.', 'Göbek taşında milim sapma yok.'],
+      lines: ['Ustalık sende.', 'Göbek taşı tam otursun.'],
       thanks: 'Müze müdürlüğü bile tebrik etti!',
     },
     {
       title: 'Lokanta ve üst kat',
       customer: 'Aşçı Ali Usta',
       story: 'Aşağıda lokanta, yukarıda ev. Ocağın başından kalkamıyorum, zeminler sende.',
-      lines: ['Tencere fokurduyor, sen de tıkır tıkır çalış.', 'Mutfak zemini biraz yağa dayansın.'],
+      lines: ['Tıkır tıkır çalış usta.', 'Mutfak sağlam olsun.'],
       thanks: 'Bugün yemek benden, en güzel tabak senin!',
     },
     {
       title: 'Kervansaray açılışı',
       customer: 'Rehber Melis',
       story: 'Eski kervansaray yeniden açılıyor! Avlu, hamam, havuz, kafe... Büyük finalin ustası sensin.',
-      lines: [
-        'Yüzyıllar önce de burada ustalar çalıştı.',
-        'Açılışa vali bile gelecek, heyecandan uyuyamadım!',
-      ],
+      lines: ['Açılış çok yakın!', 'Heyecandan uyuyamadım!'],
       thanks: 'Tarih seni yazacak usta!',
     },
     {
@@ -188,10 +173,7 @@ const tr: StoryCopy = {
       customer: 'Greta Hanım',
       story:
         "Hamburg'da otuz yıl matematik öğrettim, şimdi Alanya'da güneşi seçtim. Havuz kenarındaki çatlakları saydım: tam on yedi!",
-      lines: [
-        "Almancada 'Feierabend' diye bir kelime var: iş bitince gelen keyif. Sabırsızlıkla bekliyorum!",
-        'Şu açıyı ölçtüm, kırk beş derece. Öğretmenlik bitmez usta.',
-      ],
+      lines: ['Kırk beş derece, dikkat!', 'Sabırsızlanıyorum!'],
       thanks: 'Notum: yüz üzerinden yüz! Bir de elmalı kek, eli boş gitme.',
     },
     {
@@ -199,10 +181,7 @@ const tr: StoryCopy = {
       customer: 'Kenji Bey',
       story:
         "Kyoto'dan İznik çinisini öğrenmeye geldim. Atölyemin zemini de hocamın çinileri kadar düzgün olmalı.",
-      lines: [
-        "Kyoto'da 'iki kez ölç' deriz. Buradaki hocam 'üç kez' diyor.",
-        'Çay mı, matcha mı? İkisini de demledim, sen seç.',
-      ],
+      lines: ['Üç kez ölç usta.', 'Çay mı, matcha mı?'],
       thanks: "Hocam bile 'usta işi' dedi. Teşekkürler, arigato!",
     },
     {
@@ -210,10 +189,7 @@ const tr: StoryCopy = {
       customer: 'Amara',
       story:
         "Lagos'tan İstanbul'a kumaşlarımla geldim! Butiğim cuma açılıyor, zemin de koleksiyon kadar şık olmalı.",
-      lines: [
-        'Renk uyumu her şeydir. Bu fayansla bu kumaş harika bir ikili!',
-        'Defile gibi: her parça yerine tam oturmalı.',
-      ],
+      lines: ['Renkler harika uydu!', 'Her parça tam otursun.'],
       thanks: 'Açılışta herkes önce zemini sordu. Yeni koleksiyonun adı: Usta!',
     },
     {
@@ -221,10 +197,7 @@ const tr: StoryCopy = {
       customer: 'Lucia',
       story:
         "Meksika'da, Puebla'da büyüdüm; orada evler rengarenk çinilerle süslüdür. Kaş'taki evim de öyle olsun istiyorum!",
-      lines: [
-        'Mavi, sarı, biraz da turuncu... palet benden, kesim senden.',
-        'Bu manzarayı resmettim, şimdi sıra zeminde.',
-      ],
+      lines: ['Palet benden, kesim senden.', 'Sıra zeminde usta.'],
       thanks: 'Bu zemini tabloya çevireceğim, köşesine de senin adını yazacağım!',
     },
     {
@@ -232,10 +205,7 @@ const tr: StoryCopy = {
       customer: 'Arjun',
       story:
         "Bengaluru'dan geldim. Şirketim çok uzakta ama internet burada. Ev ofisimin ve banyomun biraz hata ayıklamaya ihtiyacı var.",
-      lines: [
-        'Benim ekranımda on dört sekme açık, senin tezgahında üç plaka. İkimiz de çok işliyiz!',
-        'Toplantıdayım ama kamerayı zemine çevirdim, herkes seni izliyor.',
-      ],
+      lines: ['Herkes seni izliyor!', 'Ben toplantıdayım, sen işte.'],
       thanks: 'Bütün ekip zemine bayıldı. Keşke kodum da senin kesimlerin kadar temiz olsa!',
     },
   ],
@@ -260,104 +230,77 @@ const en: StoryCopy = {
       title: 'Flat in Moda',
       customer: 'Auntie Ayşe',
       story: 'The grandkids are coming for the holiday. A shabby bathroom? Not on my watch, dear!',
-      lines: [
-        'I have the cologne ready, you get the tiles ready.',
-        'Careful, dear, those old tiles are older than your grandpa.',
-      ],
+      lines: ['Make the tiles shine!', 'Careful, dear!'],
       thanks: 'Wonderful! Take some Turkish delight, never leave empty-handed.',
     },
     {
       title: 'Duplex in Kadıköy',
       customer: 'Mr. Mehmet',
       story: 'My wife wants a laundry room, I want some peace. You are handling both, master.',
-      lines: [
-        'The tea is brewed, have a glass when you need it.',
-        'Measure well, master. My wife checks with a ruler.',
-      ],
+      lines: ['Tea is ready, master.', 'Measure well, master.'],
       thanks: 'Even my wife likes it. That is a miracle!',
     },
     {
       title: 'Attic flat in Cihangir',
       customer: 'Zeynep',
       story: 'I just moved in! I want coffee on the terrace, but the floor will not let me.',
-      lines: [
-        'No cat yet, but a cat would love this terrace.',
-        'I am posting a photo, so make it pretty please!',
-      ],
+      lines: ['The terrace will look great!', 'I will post a photo!'],
       thanks: 'Posted it, and now everyone wants your number!',
     },
     {
       title: 'Cafe in Karaköy',
       customer: 'Barista Can',
       story: 'The cafe opens on Friday. Coffee ready, cups ready, floor... that one is on you.',
-      lines: [
-        'I draw on milk foam, you draw on the floor.',
-        'Customers will stare at the floor, not the coffee.',
-      ],
+      lines: ['Make the floor as good as the coffee.', 'We open on Friday!'],
       thanks: 'With this floor even the coffee tastes better!',
     },
     {
       title: 'Family home in Bursa',
       customer: 'Mrs. Hatice',
       story: 'We are a big family, master. The living room has columns, so mind the kids.',
-      lines: [
-        'I made stuffed vine leaves, join us when you are done.',
-        'Mind the columns, my late father-in-law adored them.',
-      ],
+      lines: ['Mind the columns, master.', 'Dinner is ready, join us.'],
       thanks: 'Bless your hands! Dinner is ready, have a seat.',
     },
     {
       title: 'Shop in the bazaar',
       customer: 'Master Rıza',
       story: 'Forty years in this shop, and the floor is forty too. We both deserve a refresh.',
-      lines: [
-        'I never haggle, but I always offer tea.',
-        'Do not toss a chipped tile, master, it still works.',
-      ],
+      lines: ['Keep that chipped tile.', 'Tea is on me.'],
       thanks: 'Forty years and never a floor like this!',
     },
     {
       title: 'Villa in Bodrum',
       customer: 'Selin',
       story: 'Pool party on Saturday! The pool edge is all curves. You can cut curves, right?',
-      lines: [
-        'The pool is round, the tiles are square. The rest is up to you.',
-        'Wet floor, slippery job. Careful!',
-      ],
+      lines: ['Round pool, be careful!', 'Slippery floor, go slow!'],
       thanks: 'This party is in your honor, master!',
     },
     {
       title: 'Stone house in Ayvalık',
       customer: 'Captain Kemal',
       story: 'Forty years at sea, one bathroom on land. I want glass tiles that shine like the sea.',
-      lines: ['Glass takes a single cut, so aim well.', 'Fair wind, straight cut.'],
+      lines: ['One cut, aim well.', 'Keep the cut straight.'],
       thanks: 'Hoist the sails! This bathroom is shipshape.',
     },
     {
       title: 'Neighborhood hamam',
       customer: 'Nurettin Ağa',
       story: "The center stone is tired and the basins are sulking. The hamam needs a master's touch.",
-      lines: [
-        'Plenty of steam, no hurry. Hamam work is patient work.',
-        'Water drips from the dome, so the tiles must hold.',
-      ],
+      lines: ['Hamam work takes patience.', 'No hurry, master.'],
       thanks: 'Scrub and foam on the house, the hamam is yours today!',
     },
     {
       title: 'Cat cafe in Balat',
       customer: 'Elif',
       story: 'The real boss here is our cat, Pamuk. Wherever she sits is hers. Just work around her.',
-      lines: [
-        'If Pamuk curls up in a gap, wait a bit. She moves on.',
-        'Keep her bowl dry and Pamuk will adore you.',
-      ],
+      lines: ['Watch out for Pamuk!', 'Pamuk likes you.'],
       thanks: 'Even Pamuk purred. That is approval!',
     },
     {
       title: 'Clinic floor',
       customer: 'Doctor Orhan',
       story: 'Pipes everywhere and the plumber ran off. I need tiles with holes, clean and in one go.',
-      lines: ['Measure to the millimeter, like surgery.', 'You cut with a laser, I cut with a scalpel.'],
+      lines: ['Measure to the millimeter.', 'Precise, like surgery.'],
       thanks: 'Diagnosis: flawless floor. Treatment: none needed.',
     },
     {
@@ -365,21 +308,21 @@ const en: StoryCopy = {
       customer: 'Headman Fikret',
       story:
         'The mosque courtyard needs new stones before the holiday. The whole neighborhood is counting on you.',
-      lines: ['Take extra care around the fountain, master.', 'Everyone walks through here, make it sturdy.'],
+      lines: ['Take care by the fountain.', 'Make it sturdy, master.'],
       thanks: 'Thank you from the whole neighborhood, master.',
     },
     {
       title: 'Thermal spa hotel',
       customer: 'Mrs. Defne',
       story: 'The spring water heals, but the floor is ailing. The hamam and the pool await your cure.',
-      lines: ['Hot water, hot tea, calm master.', 'Guests walk in slippers, keep the edges neat.'],
+      lines: ['Keep the edges neat.', 'Your tea is hot.'],
       thanks: 'Guests keep asking about you. Leave your card!',
     },
     {
       title: 'Corner patisserie',
       customer: 'Sister Gül',
       story: 'My display is sweet, my floor is sour. Make it sweet as sugar and the baklava is on me.',
-      lines: ['The oven is hot, keep your pace up.', 'Smooth as frosting, please.'],
+      lines: ['Smooth as frosting, please.', 'Keep the pace up!'],
       thanks: 'Your baklava is boxed. Enjoy, master!',
     },
     {
@@ -387,7 +330,7 @@ const en: StoryCopy = {
       customer: 'Mr. Saffet',
       story:
         'Three generations in this mansion. The courtyard stones outlived my great-grandfather. Do them proud.',
-      lines: ['The pool edge is delicate, cut slowly.', 'Mind the roses, keep the dust off them.'],
+      lines: ['Cut slowly, master.', 'Mind the roses!'],
       thanks: 'My ancestors would be proud.',
     },
     {
@@ -395,10 +338,7 @@ const en: StoryCopy = {
       customer: 'Ece',
       story:
         'Deniz and I just got married. Small budget, big dreams. Keep the waste low, the wedding is not paid off yet.',
-      lines: [
-        'Deniz picked the kitchen, I picked the bathroom. You pick the pattern.',
-        'Save the offcuts, maybe we will make a shelf.',
-      ],
+      lines: ['You pick the pattern.', 'Save the offcuts.'],
       thanks: 'Nobody could argue in a home this pretty!',
     },
     {
@@ -406,21 +346,21 @@ const en: StoryCopy = {
       customer: 'Mr. Bora',
       story:
         'You are the star of this hotel, master. Pool, terrace, garden; guests arrive at the start of the season.',
-      lines: ['Tourists will take photos, keep the angles clean.', 'Shall we finish before sunset?'],
+      lines: ['Keep the angles clean.', 'Finish before sunset!'],
       thanks: 'Thanks to you, the hotel just earned another star!',
     },
     {
       title: 'Historic hamam restoration',
       customer: 'Architect Leyla',
       story: 'We are reviving a five-hundred-year-old hamam. Every stone is documented, every cut matters.',
-      lines: ['I have the drawings, you have the skill.', 'Not a millimeter off on the center stone.'],
+      lines: ['The skill is yours.', 'Center stone must be exact.'],
       thanks: 'Even the museum board sent congratulations!',
     },
     {
       title: 'Restaurant and flat',
       customer: 'Chef Ali',
       story: 'Restaurant downstairs, home upstairs. I cannot leave the stove, so the floors are yours.',
-      lines: ['The pot is bubbling, keep your rhythm going.', 'The kitchen floor must handle a little oil.'],
+      lines: ['Keep your rhythm, master.', 'The kitchen must hold up.'],
       thanks: 'Lunch is on me, and the best plate is yours!',
     },
     {
@@ -428,10 +368,7 @@ const en: StoryCopy = {
       customer: 'Guide Melis',
       story:
         'The old caravanserai is reopening! Courtyard, hamam, pool, cafe... you are the master of the grand finale.',
-      lines: [
-        'Master builders worked here centuries ago too.',
-        'Even the governor is coming. I could not sleep!',
-      ],
+      lines: ['Opening day is close!', 'I could not sleep!'],
       thanks: 'History will remember you, master!',
     },
     {
@@ -439,20 +376,14 @@ const en: StoryCopy = {
       customer: 'Greta',
       story:
         'I taught maths in Hamburg for thirty years; now I have chosen the sun. I counted the cracks by the pool: exactly seventeen!',
-      lines: [
-        "We have a German word, 'Feierabend': the joy after work is done. I can hardly wait!",
-        'I measured that angle: forty-five degrees. Once a teacher, always a teacher.',
-      ],
+      lines: ['Forty-five degrees, careful!', 'I can hardly wait!'],
       thanks: 'My grade: one hundred out of one hundred! And apple cake for the road.',
     },
     {
       title: 'Tile studio in Iznik',
       customer: 'Kenji',
       story: "I came from Kyoto to learn Iznik tiles. My studio floor must be as neat as my teacher's tiles.",
-      lines: [
-        'In Kyoto we say measure twice. My teacher here says three times.',
-        'Turkish tea or matcha? I brewed both, you choose.',
-      ],
+      lines: ['Measure three times.', 'Tea or matcha?'],
       thanks: "Even my teacher called it master's work. Thank you, arigato!",
     },
     {
@@ -460,10 +391,7 @@ const en: StoryCopy = {
       customer: 'Amara',
       story:
         'I came from Lagos to Istanbul with my fabrics! The boutique opens on Friday, and the floor must be as stylish as the collection.',
-      lines: [
-        'Colour matching is everything. This tile and this fabric are a perfect pair!',
-        'Like a runway show: every piece has to land exactly in place.',
-      ],
+      lines: ['The colours match perfectly!', 'Every piece must fit.'],
       thanks: "At the opening everyone asked about the floor first. My next collection is called 'Master'!",
     },
     {
@@ -471,10 +399,7 @@ const en: StoryCopy = {
       customer: 'Lucia',
       story:
         'I grew up in Puebla, Mexico, where houses are dressed in colourful tiles. I want my house in Kaş to feel the same!',
-      lines: [
-        'Blue, yellow, a little orange... I bring the palette, you bring the cuts.',
-        "I painted this view already. Now it is the floor's turn.",
-      ],
+      lines: ['My palette, your cuts.', "Now the floor's turn."],
       thanks: 'I will turn this floor into a painting and sign your name in the corner!',
     },
     {
@@ -482,10 +407,7 @@ const en: StoryCopy = {
       customer: 'Arjun',
       story:
         'I came from Bengaluru. My office is far away, but the internet is right here. My home office and bathroom need some debugging.',
-      lines: [
-        'I have fourteen tabs open, you have three slabs on the bench. We are both multitasking!',
-        'I am in a meeting, but I pointed the camera at the floor. Everyone is watching you.',
-      ],
+      lines: ['Everyone is watching you!', "I'm in a meeting, you're at work."],
       thanks: 'The whole team loves the floor. If only my code were as clean as your cuts!',
     },
   ],

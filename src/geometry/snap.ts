@@ -36,6 +36,20 @@ export const ASSIST_PRESETS: Readonly<Record<AssistLevel, AssistSettings>> = {
   off: { angleSnapDeg: 0, tickSnapRadius: 0, gridSnapRadius: 0, magnetRadius: 0, radiusTolerance: 0 },
 };
 
+/**
+ * What every player gets: a ruler (lengths land on the centimetre ticks, lines on the 45 degree
+ * steps when nearly there) and nothing more. No pull towards the right cut, so the cut is the
+ * player's own. Round cuts still lock to the grid and to the radius of an open gap, because a
+ * freehand circle could never be exact.
+ */
+export const PLAY_ASSIST: AssistSettings = {
+  angleSnapDeg: 3,
+  tickSnapRadius: RULER_STEP * 0.5 + 1e-6,
+  gridSnapRadius: RULER_STEP,
+  magnetRadius: 0.05,
+  radiusTolerance: 0.12,
+};
+
 const DEG = Math.PI / 180;
 const SNAP_ANGLE_STEP = 45 * DEG;
 

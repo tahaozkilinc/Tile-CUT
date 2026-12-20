@@ -10,7 +10,8 @@ create table if not exists public.leaderboard (
   updated_at timestamptz not null default now()
 );
 
-create index if not exists leaderboard_score_idx on public.leaderboard (score desc, updated_at asc);
+-- The board ranks by stars; the finer score only breaks ties.
+create index if not exists leaderboard_stars_idx on public.leaderboard (stars desc, score desc, updated_at asc);
 
 create or replace function public.leaderboard_touch() returns trigger
 language plpgsql as $$

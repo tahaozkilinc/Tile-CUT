@@ -15,10 +15,10 @@ export interface LeaderboardService {
   readonly playerId: string | null;
   /** Sends the player's name and totals; quietly does nothing when offline or failing. */
   submit(name: string, stats: PlayerStats): Promise<boolean>;
-  /** The best players, highest score first; null when the board cannot be reached. */
+  /** The best players, most stars first (finer results break ties); null when unreachable. */
   top(limit: number): Promise<LeaderboardRow[] | null>;
-  /** 1-based place a score would take; null when unknown. */
-  rankOf(score: number): Promise<number | null>;
+  /** 1-based place these totals would take; null when unknown. */
+  rankOf(stats: Pick<PlayerStats, 'stars' | 'score'>): Promise<number | null>;
 }
 
 /** No server configured yet: nothing is sent and nothing is invented. */
@@ -109,7 +109,7 @@ export class SupabaseLeaderboard implements LeaderboardService {
   async top(limit: number): Promise<LeaderboardRow[] | null> {
     const session = await this.ensureSession();
     const reply = await this.request(
-      `/rest/v1/${TABLE}?select=player_id,name,score,stars,levels&order=score.desc,updated_at.asc&limit=${limit}`,
+      `/rest/v1/${TABLE}?select=player_id,name,score,stars,levels&order=stars.desc,score.desc,updated_at.asc&limit=${limit}`,
       { token: session?.accessToken },
     );
     if (!reply?.ok) return null;
@@ -124,9 +124,13 @@ export class SupabaseLeaderboard implements LeaderboardService {
     }));
   }
 
-  async rankOf(score: number): Promise<number | null> {
+  async rankOf(stats: Pick<PlayerStats, 'stars' | 'score'>): Promise<number | null> {
     const session = await this.ensureSession();
-    const reply = await this.request(`/rest/v1/${TABLE}?select=player_id&score=gt.${Math.floor(score)}`, {
+    const stars = Math.floor(stats.stars);
+    const score = Math.floor(stats.score);
+    // Ahead of the player: more stars, or as many stars with finer results.
+    const ahead = `or=(stars.gt.${stars},and(stars.eq.${stars},score.gt.${score}))`;
+    const reply = await this.request(`/rest/v1/${TABLE}?select=player_id&${ahead}`, {
       method: 'HEAD',
       headers: { Prefer: 'count=exact', Range: '0-0' },
       token: session?.accessToken,

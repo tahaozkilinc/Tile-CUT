@@ -48,7 +48,7 @@ export function openProfile(app: AppServices, onChange: () => void): PanelHandle
   const field = nameField(app);
   const rank = h('strong', { text: '-' });
   if (app.leaderboard.online) {
-    void app.leaderboard.rankOf(stats.score).then((r) => {
+    void app.leaderboard.rankOf(stats).then((r) => {
       if (r !== null) rank.textContent = `#${r}`;
     });
   }
@@ -69,9 +69,8 @@ export function openProfile(app: AppServices, onChange: () => void): PanelHandle
       h(
         'div',
         { class: 'records records--profile' },
-        statTile(t('profile.score'), stats.score.toLocaleString()),
-        h('div', { class: 'record' }, h('span', { text: t('profile.rank') }), rank),
         statTile(t('profile.stars'), String(stats.stars)),
+        h('div', { class: 'record' }, h('span', { text: t('profile.rank') }), rank),
         statTile(t('profile.levels'), String(stats.levels)),
       ),
       h('p', { class: 'panel__note', text: t('profile.note') }),
@@ -111,8 +110,8 @@ function boardRow(row: LeaderboardRow, place: number | null, me: boolean): HTMLE
     { class: `board__row${medal}${me ? ' is-me' : ''}` },
     h('span', { class: 'board__rank', text: place === null ? '-' : String(place) }),
     h('span', { class: 'board__name', text: row.name }),
-    h('span', { class: 'board__streak' }, icon('star', 'board__star'), String(row.stars)),
-    h('strong', { class: 'board__score', text: row.score.toLocaleString() }),
+    h('span', { class: 'board__streak', text: t('board.levels', { n: row.levels }) }),
+    h('strong', { class: 'board__score' }, icon('star', 'board__star'), String(row.stars)),
   );
 }
 
@@ -152,7 +151,7 @@ export function openLeaderboard(app: AppServices, onChange: () => void): PanelHa
       list.replaceChildren(board);
       if (rows.length === 0) list.prepend(h('p', { class: 'board__empty', text: t('board.empty') }));
       if (name && !rows.some((r) => r.playerId === myId)) {
-        const place = await app.leaderboard.rankOf(stats.score);
+        const place = await app.leaderboard.rankOf(stats);
         if (place !== null) list.append(h('ol', { class: 'board board--me' }, boardRow(me, place, true)));
       }
       list.querySelector('.is-me')?.scrollIntoView({ block: 'nearest' });

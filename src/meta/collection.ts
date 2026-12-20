@@ -13,6 +13,7 @@ export const PACK_PRODUCT: Readonly<Record<PatternPack, ProductId | null>> = {
   starter: null,
   anatolia: 'packAnatolia',
   modern: 'packModern',
+  world: null,
 };
 
 /** My Home opens once the first customer's house is finished (levels 1-6). */

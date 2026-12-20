@@ -58,7 +58,9 @@ describe('leaderboard service', () => {
     expect((write?.init.headers as Record<string, string>).Authorization).toBe('Bearer tok');
     const rows = await board.top(10);
     expect(rows?.[0]).toMatchObject({ playerId: 'u1', name: 'Taha', score: 900 });
-    expect(await board.rankOf(900)).toBe(42);
+    expect(await board.rankOf({ stars: 3, score: 900 })).toBe(42);
+    const rank = calls.find((c) => c.init.method === 'HEAD');
+    expect(decodeURIComponent(rank?.url ?? '')).toContain('or=(stars.gt.3,and(stars.eq.3,score.gt.900))');
     expect(calls.filter((c) => c.url.includes('/auth/v1/signup'))).toHaveLength(1);
     vi.unstubAllGlobals();
   });

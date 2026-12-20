@@ -1,15 +1,13 @@
 import type { AppServices, Screen } from '../../app/types';
 import { uiScale } from '../scale';
-import { FingerTrace } from '../fingerTrace';
 import type { GameContext, HudState, LevelOutcome } from '../../game/GameController';
 import { GameController } from '../../game/GameController';
-import { ASSIST_PRESETS } from '../../geometry/snap';
+import { PLAY_ASSIST } from '../../geometry/snap';
 import type { MessageKey } from '../../i18n';
 import { t } from '../../i18n';
 import type { LevelDef, Mechanic, Tiling, ToolId } from '../../levels/types';
 import { TOOL_ORDER } from '../../levels/types';
 import type { CustomerLook } from '../../meta/customers';
-import type { AssistLevel } from '../../meta/save';
 import { floorPatternFor } from '../../render/roomStyle';
 import type { IconName } from '../icons';
 import {
@@ -47,7 +45,6 @@ export interface LevelScreenOptions {
   readonly onOutcome: (outcome: LevelOutcome, screen: LevelScreen) => void;
   readonly onRestart: () => void;
   readonly onQuit: () => void;
-  readonly onSkip?: () => void;
 }
 
 const TOOL_ICON: Readonly<Record<ToolId, IconName>> = {
@@ -59,22 +56,15 @@ const TOOL_ICON: Readonly<Record<ToolId, IconName>> = {
 
 const isToolId = (id: string): id is ToolId => (TOOL_ORDER as readonly string[]).includes(id);
 
-const ASSIST_ORDER: readonly AssistLevel[] = ['normal', 'strong', 'off'];
-const ASSIST_LABEL: Readonly<Record<AssistLevel, MessageKey>> = {
-  strong: 'magnet.strong',
-  normal: 'magnet.normal',
-  off: 'magnet.off',
-};
 /** Toolbar helpers the first house explains, one per room (campaign level index to helper). */
-const COACH_BY_LEVEL: Readonly<Record<number, Coach>> = { 1: 'magnet', 2: 'hint', 3: 'scrap' };
-type Coach = 'magnet' | 'hint' | 'scrap';
+const COACH_BY_LEVEL: Readonly<Record<number, Coach>> = { 1: 'hint', 2: 'scrap' };
+type Coach = 'hint' | 'scrap';
 /** How long the explained button glows after its card closes (ms). */
 const COACH_GLOW_MS = 4000;
 /** Wait for the last cut's pieces to settle before offering more cuts (ms). */
 const CUTS_WINDOW_DELAY_MS = 1100;
 
 const INTRO_ICON: Readonly<Record<Mechanic | ToolId | Tiling | Coach, IconName>> = {
-  magnet: 'magnet',
   hint: 'hint',
   scrap: 'scrap',
   square: 'glassCutter',
@@ -120,7 +110,6 @@ export class LevelScreen implements Screen {
   private readonly queueChip: HTMLElement;
   private readonly comboChip: HTMLElement;
   private readonly cutLabel: HTMLElement;
-  private readonly trace = new FingerTrace(() => this.root);
   private readonly toolButtons = new Map<ToolId, HTMLButtonElement>();
   private readonly scrapBtn: HTMLButtonElement;
   private readonly hintBtn: HTMLButtonElement;
@@ -128,7 +117,6 @@ export class LevelScreen implements Screen {
   /** Slab the "+2 cuts" window was already shown for, so it pops up once per slab. */
   private cutsOfferedFor: string | null = null;
   private cutsOfferTimer = 0;
-  private readonly magnetBtn: HTMLButtonElement;
   private readonly startTime = Date.now();
   private disposed = false;
 
@@ -204,7 +192,6 @@ export class LevelScreen implements Screen {
       'danger',
       () => void this.game.scrapActive(),
     );
-    this.magnetBtn = this.actionButton('magnet', t('action.magnet'), 'secondary', () => this.cycleAssist());
 
     const toolbar = h(
       'footer',
@@ -214,7 +201,7 @@ export class LevelScreen implements Screen {
         'div',
         { class: 'toolbar__row' },
         toolGroup,
-        h('div', { class: 'toolbar__actions' }, this.magnetBtn, this.scrapBtn, this.hintBtn),
+        h('div', { class: 'toolbar__actions' }, this.scrapBtn, this.hintBtn),
       ),
     );
 
@@ -227,15 +214,7 @@ export class LevelScreen implements Screen {
           h('p', { class: 'bubble__text' }, h('strong', { text: customer.name }), ' ', customer.line),
         )
       : null;
-    this.root = h(
-      'div',
-      { class: 'screen screen--level' },
-      this.trace.el,
-      hud,
-      bubble,
-      toolbar,
-      this.cutLabel,
-    );
+    this.root = h('div', { class: 'screen screen--level' }, hud, bubble, toolbar, this.cutLabel);
     app.ui.appendChild(this.root);
     this.bubbleEl = bubble;
 
@@ -254,21 +233,14 @@ export class LevelScreen implements Screen {
         toast: (text, tone) => toast(text, tone),
         float: (x, y, text, tone) => floatText(x, y, text, tone),
         label: (text, x, y) => this.showLabel(text, x, y),
-        trace: (phase, x, y) => this.trace.update(phase, x, y),
         announce,
       },
       onHud: (state) => this.updateHud(state),
       onComplete: (outcome) => this.complete(outcome),
       onOutOfMaterial: () => this.openOutOfMaterial(),
     };
-    this.game = new GameController(
-      context,
-      level,
-      options.pattern ?? floorPatternFor(level),
-      ASSIST_PRESETS[save.settings.assist],
-    );
+    this.game = new GameController(context, level, options.pattern ?? floorPatternFor(level), PLAY_ASSIST);
     this.selectTool(this.game.tool, true);
-    this.updateMagnet();
     this.updateHintBadge();
     app.analytics.track({ name: 'level_start', level: level.index, mode: options.mode });
     void this.begin();
@@ -351,21 +323,6 @@ export class LevelScreen implements Screen {
       b.setAttribute('aria-checked', String(on));
     }
     if (!silent && this.toolButtons.size > 1) toast(t(`tool.${tool}.how`));
-  }
-
-  private cycleAssist(): void {
-    const current = this.app.save.data.settings.assist;
-    const next = ASSIST_ORDER[(ASSIST_ORDER.indexOf(current) + 1) % ASSIST_ORDER.length];
-    this.app.save.update((d) => (d.settings.assist = next));
-    this.game.setAssist(ASSIST_PRESETS[next]);
-    this.updateMagnet();
-    toast(`${t('action.magnet')}: ${t(ASSIST_LABEL[next])}`);
-  }
-
-  private updateMagnet(): void {
-    const level = this.app.save.data.settings.assist;
-    setBadge(this.magnetBtn, t(ASSIST_LABEL[level]).slice(0, 1));
-    this.magnetBtn.classList.toggle('is-dim', level === 'off');
   }
 
   private updateHintBadge(): void {
@@ -581,7 +538,7 @@ export class LevelScreen implements Screen {
 
   /** Points at the button a tutorial card just explained. */
   private glow(coach: Coach): void {
-    const btn = coach === 'magnet' ? this.magnetBtn : coach === 'hint' ? this.hintBtn : this.scrapBtn;
+    const btn = coach === 'hint' ? this.hintBtn : this.scrapBtn;
     btn.classList.add('is-coached');
     setTimeout(() => btn.classList.remove('is-coached'), COACH_GLOW_MS);
   }
@@ -597,21 +554,6 @@ export class LevelScreen implements Screen {
       }),
       button({ label: t('pause.quit'), icon: 'home', tone: 'warm', onClick: () => this.quit() }),
     ];
-    if (this.options.onSkip && this.app.ads.available) {
-      actions.push(
-        button({
-          label: t('pause.skip'),
-          icon: 'ad',
-          tone: 'gold',
-          onClick: () => {
-            void panel.close();
-            void this.app.ads.showRewarded('skipLevel').then((o) => {
-              if (o === 'rewarded') this.options.onSkip?.();
-            });
-          },
-        }),
-      );
-    }
     const app = this.app;
     const volume = volumeRows(
       app.save.data.settings,

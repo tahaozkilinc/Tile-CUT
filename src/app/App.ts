@@ -223,16 +223,8 @@ export class App implements AppServices {
           onOutcome: (outcome) => this.finishCampaignLevel(level, outcome),
           onRestart: () => this.startLevel(level),
           onQuit: () => this.showHome(),
-          onSkip: () => this.skipLevel(level),
         }),
     );
-  }
-
-  private skipLevel(level: LevelDef): void {
-    this.save.update((d) => {
-      d.unlocked = Math.max(d.unlocked, Math.min(level.index + 1, this.levelCount - 1));
-    });
-    void this.playCampaign(level.index + 1);
   }
 
   /** Quest progress for one finished room; completed quests are announced with a toast. */

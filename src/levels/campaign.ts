@@ -110,33 +110,33 @@ export const HOUSES: readonly HousePlan[] = [
   },
   {
     rooms: ['shop', 'bathroom', 'kitchen', 'terrace', 'hallway', 'shop'],
-    archetypes: ['beams', 'columns', 'slanted', 'lshape'],
+    archetypes: ['beams', 'slanted', 'lshape'],
     introductions: { 3: 'broken' },
     tilings: { 1: 'octagon' },
   },
   {
     rooms: ['poolside', 'garden', 'poolside', 'terrace', 'poolside', 'garden'],
-    archetypes: ['pool', 'columns', 'rect'],
+    archetypes: ['pool', 'rect'],
     unlocks: 'grinder',
   },
   {
     rooms: ['poolside', 'bathroom', 'poolside', 'cafe', 'poolside', 'terrace'],
-    archetypes: ['pool', 'slanted', 'columns'],
+    archetypes: ['pool', 'slanted'],
     introductions: { 1: 'glass' },
     tilings: { 3: 'cabochon' },
   },
   {
     rooms: ['hamam', 'hamam', 'bathroom', 'hamam', 'hallway', 'hamam'],
-    archetypes: ['hamam', 'pool', 'columns'],
+    archetypes: ['hamam', 'pool'],
   },
   {
     rooms: ['cafe', 'garden', 'kitchen', 'cafe', 'terrace', 'cafe'],
-    archetypes: ['columns', 'pool', 'beams', 'lshape', 'slanted'],
+    archetypes: ['pool', 'beams', 'lshape', 'slanted'],
     introductions: { 0: 'cat' },
   },
   {
     rooms: ['bathroom', 'laundry', 'kitchen', 'bathroom', 'laundry', 'bathroom'],
-    archetypes: ['pipes', 'columns', 'rect'],
+    archetypes: ['pipes', 'rect'],
     unlocks: 'laser',
   },
   {
@@ -149,15 +149,15 @@ export const HOUSES: readonly HousePlan[] = [
   },
   {
     rooms: ['cafe', 'shop', 'cafe', 'kitchen', 'cafe', 'shop'],
-    archetypes: ['beams', 'pipes', 'lshape', 'slanted', 'columns'],
+    archetypes: ['beams', 'pipes', 'lshape', 'slanted'],
   },
   {
     rooms: ['courtyard', 'garden', 'courtyard', 'terrace', 'courtyard', 'courtyard'],
-    archetypes: ['courtyard', 'pool', 'columns'],
+    archetypes: ['courtyard', 'pool'],
   },
   {
     rooms: ['bathroom', 'kitchen', 'livingRoom', 'laundry', 'balcony', 'bathroom'],
-    archetypes: ['pipes', 'lshape', 'slanted', 'columns'],
+    archetypes: ['pipes', 'lshape', 'slanted'],
   },
   {
     rooms: ['poolside', 'terrace', 'poolside', 'garden', 'poolside', 'poolside'],
@@ -173,20 +173,20 @@ export const HOUSES: readonly HousePlan[] = [
   },
   {
     rooms: ['courtyard', 'hamam', 'poolside', 'cafe', 'courtyard', 'courtyard'],
-    archetypes: ['courtyard', 'hamam', 'pool', 'pipes', 'columns'],
+    archetypes: ['courtyard', 'hamam', 'pool', 'pipes'],
   },
   // Guests from abroad: five more houses after the grand opening.
   {
     rooms: ['poolside', 'terrace', 'garden', 'poolside', 'bathroom', 'poolside'],
-    archetypes: ['pool', 'slanted', 'columns', 'pipes'],
+    archetypes: ['pool', 'slanted', 'pipes'],
   },
   {
     rooms: ['shop', 'courtyard', 'kitchen', 'shop', 'hamam', 'courtyard'],
-    archetypes: ['courtyard', 'columns', 'pipes', 'lshape'],
+    archetypes: ['courtyard', 'pipes', 'lshape'],
   },
   {
     rooms: ['shop', 'bathroom', 'shop', 'hallway', 'cafe', 'shop'],
-    archetypes: ['columns', 'pipes', 'beams', 'slanted', 'lshape', 'rect'],
+    archetypes: ['pipes', 'beams', 'slanted', 'lshape', 'rect'],
   },
   {
     rooms: ['terrace', 'kitchen', 'garden', 'poolside', 'bathroom', 'terrace'],

@@ -107,7 +107,6 @@ export const tr = {
   'pause.resume': 'Devam et',
   'pause.restart': 'Baştan başla',
   'pause.quit': 'Haritaya dön',
-  'pause.skip': 'Bu odayı geç',
 
   'settings.title': 'Ayarlar',
   'settings.sound': 'Ses efektleri',
@@ -240,16 +239,17 @@ export const tr = {
   'profile.levels': 'Oda',
   'profile.you': 'Sen',
   'profile.note':
-    'Her odanın en iyi sonucu puanına eklenir. Odaları tekrar oynayıp daha iyi döşeyerek puanını artırabilirsin.',
+    'Her odadan aldığın yıldızlar sıralamadaki yerini belirler. Odaları tekrar oyna, 3 yıldız topla, yüksel.',
+  'board.levels': '{n} oda',
   'board.title': 'Sıralama',
-  'board.soon': 'Ustalar sıralaması çok yakında açılıyor. Puanın şimdiden birikiyor!',
+  'board.soon': 'Ustalar sıralaması çok yakında açılıyor. Yıldızların şimdiden birikiyor!',
   'board.loading': 'Sıralama yükleniyor...',
   'board.offline': 'Sıralamaya ulaşılamadı. İnternet bağlantını kontrol et.',
   'board.empty': 'Henüz kimse yok. İlk usta sen ol!',
   'board.needName': 'Sıralamada görünmek için bir ad seç.',
   'board.setName': 'Ad seç',
   'board.editName': 'Profilim',
-  'board.note': 'Puan: tüm odaların en iyi sonuçlarının toplamı.',
+  'board.note': 'Sıralama: bölümlerden toplanan yıldızlar. Eşitlikte daha temiz döşeyen öne geçer.',
 
   'ceremony.title': 'Yeni alet!',
   'ceremony.got': 'Alet çantama koy',
@@ -336,6 +336,15 @@ export const tr = {
   'pattern.wave': 'Ege dalgası',
   'pattern.lemon': 'Limon bahçesi',
   'pattern.herringbone': 'Balık sırtı',
+  'pattern.moroccoStar': 'Fas zellij yıldızı',
+  'pattern.turkiyeTulip': 'Türk lalesi',
+  'pattern.japanPine': 'Japon çamı',
+  'pattern.portugalScroll': 'Portekiz kıvrımı',
+  'pattern.iranMedallion': 'İran madalyonu',
+  'pattern.indiaOgee': 'Hint çiçeği',
+  'pattern.mexicoTalavera': 'Meksika talaverası',
+  'pattern.italyLemons': 'Sicilya limonu',
+  'pattern.uzbekStar': 'Özbek yıldızı',
 } as const;
 
 export type MessageKey = keyof typeof tr;

@@ -19,9 +19,19 @@ export type PatternId =
   | 'cementRose'
   | 'wave'
   | 'herringbone'
-  | 'lemon';
+  | 'lemon'
+  | 'moroccoStar'
+  | 'turkiyeTulip'
+  | 'japanPine'
+  | 'portugalScroll'
+  | 'iranMedallion'
+  | 'indiaOgee'
+  | 'mexicoTalavera'
+  | 'italyLemons'
+  | 'uzbekStar';
 
-export type PatternPack = 'starter' | 'anatolia' | 'modern';
+/** 'world' tiles are earned with coins only. */
+export type PatternPack = 'starter' | 'anatolia' | 'modern' | 'world';
 
 export interface PatternDef {
   readonly id: PatternId;
@@ -30,7 +40,7 @@ export interface PatternDef {
   readonly pack: PatternPack;
   /** Visual style family, shown as a tag in the collection. */
   readonly family:
-    'classic' | 'iznik' | 'seljuk' | 'kilim' | 'geometric' | 'artDeco' | 'scandi' | 'mediterranean';
+    'classic' | 'iznik' | 'seljuk' | 'kilim' | 'geometric' | 'artDeco' | 'scandi' | 'mediterranean' | 'world';
 }
 
 export const PATTERNS: readonly PatternDef[] = [
@@ -55,6 +65,16 @@ export const PATTERNS: readonly PatternDef[] = [
   { id: 'wave', price: 300, pack: 'modern', family: 'mediterranean' },
   { id: 'lemon', price: 350, pack: 'modern', family: 'mediterranean' },
   { id: 'herringbone', price: 450, pack: 'modern', family: 'scandi' },
+  // Tiles of the world.
+  { id: 'moroccoStar', price: 500, pack: 'world', family: 'world' },
+  { id: 'turkiyeTulip', price: 450, pack: 'world', family: 'world' },
+  { id: 'japanPine', price: 600, pack: 'world', family: 'world' },
+  { id: 'portugalScroll', price: 450, pack: 'world', family: 'world' },
+  { id: 'iranMedallion', price: 550, pack: 'world', family: 'world' },
+  { id: 'indiaOgee', price: 500, pack: 'world', family: 'world' },
+  { id: 'mexicoTalavera', price: 450, pack: 'world', family: 'world' },
+  { id: 'italyLemons', price: 500, pack: 'world', family: 'world' },
+  { id: 'uzbekStar', price: 550, pack: 'world', family: 'world' },
 ];
 
 export const DEFAULT_PATTERN: PatternId = 'plain';
@@ -69,6 +89,8 @@ export const DIRECTIONAL_PATTERNS: readonly PatternId[] = [
   'artDeco',
   'kutahya',
   'lemon',
+  'japanPine',
+  'italyLemons',
 ];
 
 export const patternById = (id: PatternId): PatternDef => PATTERNS.find((p) => p.id === id) ?? PATTERNS[0];
