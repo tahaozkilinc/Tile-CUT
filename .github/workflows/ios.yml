@@ -31,6 +31,10 @@ jobs:
   build:
     runs-on: macos-latest
     timeout-minutes: 60
+    defaults:
+      run:
+        # pipefail: a failing xcodebuild must fail its step even when piped into tail.
+        shell: bash -eo pipefail {0}
     env:
       HAS_SIGNING: ${{ secrets.ASC_KEY_P8 != '' && secrets.APPLE_TEAM_ID != '' }}
       # Every App Store upload needs a higher build number; the run number always grows.
@@ -75,26 +79,25 @@ jobs:
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8"
           chmod 600 "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8"
 
-      - name: Archive (signed)
+      # The archive is built unsigned: development signing would need a registered iPhone.
+      # The export step below signs it for the App Store (cloud-managed distribution signing).
+      - name: Archive
         if: env.HAS_SIGNING == 'true'
         working-directory: ios/App
         env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -derivedDataPath build/dd \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-            CODE_SIGN_STYLE=Automatic \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             archive | tail -n 80
+          test -d "$RUNNER_TEMP/App.xcarchive"
 
       - name: Export the App Store IPA
         if: env.HAS_SIGNING == 'true'
