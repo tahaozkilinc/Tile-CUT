@@ -23,8 +23,12 @@ describe('adMobIdsFromEnv', () => {
     expect(ids).toEqual({ rewarded: 'ca-app-pub-1/2', interstitial: 'ca-app-pub-1/3', testing: false });
   });
 
-  it('stays in test mode while one id is still a test id', () => {
-    expect(adMobIdsFromEnv({ VITE_ADMOB_REWARDED_ID: 'ca-app-pub-1/2' }).testing).toBe(true);
+  it('with only a real rewarded id, shows real ads and no interstitials', () => {
+    expect(adMobIdsFromEnv({ VITE_ADMOB_REWARDED_ID: 'ca-app-pub-1/2' })).toEqual({
+      rewarded: 'ca-app-pub-1/2',
+      interstitial: '',
+      testing: false,
+    });
   });
 
   it('uses the iOS test ads and iOS ids on iOS', () => {

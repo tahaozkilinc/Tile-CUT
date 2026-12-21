@@ -46,9 +46,13 @@ export function adMobIdsFromEnv(
   const test = ios ? ADMOB_IOS_TEST_IDS : ADMOB_TEST_IDS;
   const rewarded =
     (ios ? env.VITE_ADMOB_IOS_REWARDED_ID : env.VITE_ADMOB_REWARDED_ID)?.trim() || test.rewarded;
+  const realRewarded = rewarded !== test.rewarded;
+  // With real ads but no real interstitial unit yet, show no interstitials at all rather than
+  // Google's test ones in the store build. An empty id switches them off.
   const interstitial =
-    (ios ? env.VITE_ADMOB_IOS_INTERSTITIAL_ID : env.VITE_ADMOB_INTERSTITIAL_ID)?.trim() || test.interstitial;
-  const testing = rewarded === test.rewarded || interstitial === test.interstitial;
+    (ios ? env.VITE_ADMOB_IOS_INTERSTITIAL_ID : env.VITE_ADMOB_INTERSTITIAL_ID)?.trim() ||
+    (realRewarded ? '' : test.interstitial);
+  const testing = !realRewarded || interstitial === test.interstitial;
   return { rewarded, interstitial, testing };
 }
 
@@ -115,6 +119,7 @@ export class AdMobAdService implements AdService {
 
   async maybeShowInterstitial(levelsCompleted: number): Promise<boolean> {
     const now = Date.now();
+    if (!this.ids.interstitial) return false;
     if (!interstitialAllowed(this.policy, levelsCompleted, this.lastInterstitial, now, this.adsRemoved))
       return false;
     if (!(await this.start()) || !this.interstitialLoaded) {
@@ -189,7 +194,8 @@ export class AdMobAdService implements AdService {
 
   private loadingInterstitial = false;
   private async loadInterstitial(): Promise<void> {
-    if (this.interstitialLoaded || this.loadingInterstitial || !(await this.ready)) return;
+    if (!this.ids.interstitial || this.interstitialLoaded || this.loadingInterstitial || !(await this.ready))
+      return;
     this.loadingInterstitial = true;
     try {
       await AdMob.prepareInterstitial({ adId: this.ids.interstitial, isTesting: this.ids.testing });
