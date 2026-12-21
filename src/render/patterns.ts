@@ -1365,3 +1365,61 @@ export function patternPreview(id: PatternId, size = 96): string {
   DRAW[id](ctx, size);
   return canvas.toDataURL('image/png');
 }
+
+export interface PatternHarmony {
+  /** Pale wall colour in the floor's own hue. */
+  readonly wall: string;
+  /** Strong trim colour taken from the floor's main accent. */
+  readonly trim: string;
+}
+
+const harmonyCache = new Map<PatternId, PatternHarmony>();
+
+/**
+ * Room colours that match a floor: the pattern is drawn small, its most colourful pixels are
+ * averaged into an accent, and the wall gets a pale tint of that accent. So a blue-and-gold floor
+ * never sits in a green or orange room.
+ */
+export function patternHarmony(id: PatternId, fallback: PatternHarmony): PatternHarmony {
+  const cached = harmonyCache.get(id);
+  if (cached) return cached;
+  const size = 48;
+  const canvas = makeCanvas(size);
+  const ctx = canvas?.getContext('2d', { willReadFrequently: true });
+  if (!canvas || !ctx) return fallback;
+  DRAW[id](ctx, size);
+  const data = ctx.getImageData(0, 0, size, size).data;
+  // Colourful pixels vote by hue; the winning hue's pixels are averaged. Averaging all of them
+  // would mix e.g. a red tulip and blue corners into purple, a colour the floor does not have.
+  const BINS = 12;
+  const bins = Array.from({ length: BINS }, () => ({ r: 0, g: 0, b: 0, w: 0 }));
+  const probe = new THREE.Color();
+  const hsl0 = { h: 0, s: 0, l: 0 };
+  for (let i = 0; i < data.length; i += 4) {
+    const max = Math.max(data[i], data[i + 1], data[i + 2]);
+    const min = Math.min(data[i], data[i + 1], data[i + 2]);
+    const sat = max === 0 ? 0 : (max - min) / max;
+    const w = sat * sat * (max / 255);
+    if (w < 0.05) continue;
+    probe.setRGB(data[i] / 255, data[i + 1] / 255, data[i + 2] / 255);
+    probe.getHSL(hsl0);
+    const bin = bins[Math.floor(hsl0.h * BINS) % BINS];
+    bin.r += data[i] * w;
+    bin.g += data[i + 1] * w;
+    bin.b += data[i + 2] * w;
+    bin.w += w;
+  }
+  const top = bins.reduce((best, bin) => (bin.w > best.w ? bin : best));
+  const r = top.r;
+  const g = top.g;
+  const b = top.b;
+  const weight = top.w;
+  const accent = new THREE.Color(r / weight / 255, g / weight / 255, b / weight / 255);
+  const hsl = { h: 0, s: 0, l: 0 };
+  accent.getHSL(hsl);
+  const trim = new THREE.Color().setHSL(hsl.h, Math.min(0.75, Math.max(0.45, hsl.s)), 0.42);
+  const wall = new THREE.Color().setHSL(hsl.h, Math.min(0.45, hsl.s * 0.6), 0.9);
+  const result = { wall: `#${wall.getHexString()}`, trim: `#${trim.getHexString()}` };
+  harmonyCache.set(id, result);
+  return result;
+}

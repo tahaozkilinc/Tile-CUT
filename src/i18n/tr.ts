@@ -3,9 +3,9 @@
  * sentences, no blame, jokes never at the player's expense. {name} marks a placeholder.
  */
 export const tr = {
-  'app.title': 'Fayans Ustası',
+  'app.title': 'Tile Cut',
   'app.loading': 'Harç karılıyor...',
-  'app.tagline': 'Kes. Yerleştir. Odayı parlat.',
+  'app.tagline': 'Fayans ustası: kes, yerleştir, odayı parlat.',
 
   'common.play': 'Oyna',
   'common.next': 'Sonraki',

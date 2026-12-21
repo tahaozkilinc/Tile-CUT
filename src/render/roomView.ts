@@ -30,6 +30,7 @@ import { tileHeight, tileMaterials } from './pieceMesh';
 import { palette } from '../ui/tokens';
 import { theme } from './theme';
 import { blobShadowTexture, wallTileTexture } from './textures';
+import { patternHarmony } from './patterns';
 import { createOutlineMaterial, createToonMaterial } from './toonMaterial';
 
 const WALL_THICKNESS = 0.16;
@@ -272,9 +273,16 @@ export class RoomView {
     );
   }
 
+  /** Wall and trim colours drawn from the floor pattern, so the room and its tiles match. */
+  private wallColors(): { wall: string; trim: string; tile: string } {
+    const base = theme().wall[this.level.roomKind];
+    const fit = patternHarmony(this.pattern, { wall: String(base.wall), trim: String(base.trim) });
+    return { ...base, wall: fit.wall, trim: fit.trim };
+  }
+
   private buildPlinth(plinthRing: Ring): void {
     const t = theme();
-    const wall = t.wall[this.level.roomKind];
+    const wall = this.wallColors();
     const shape = new THREE.Shape(plinthRing.map((p) => new THREE.Vector2(p.x, p.y)));
     for (const o of this.level.room.obstacles) {
       if (o.kind !== 'pool') continue;
@@ -293,8 +301,7 @@ export class RoomView {
   }
 
   private buildWalls(outline: Ring, plinthRing: Ring): void {
-    const t = theme();
-    const colors = t.wall[this.level.roomKind];
+    const colors = this.wallColors();
     const tex = wallTileTexture();
     const cap = createToonMaterial({ color: colors.trim, gloss: 0.5 });
     const face = createToonMaterial({ color: colors.wall, map: tex, gloss: 0.35 });
@@ -403,7 +410,7 @@ export class RoomView {
         break;
       }
       case 'beam': {
-        const wall = t.wall[this.level.roomKind];
+        const wall = this.wallColors();
         const onBackWall = boundsOf(o.shape.outer).maxY >= this.level.room.bounds.maxY - 1e-6;
         const height = onBackWall ? BEAM_HEIGHT : BEAM_CUTAWAY_HEIGHT;
         const g = extrudeShape(o.shape, { height, bevel: 0.03, bevelSegments: 2 });
@@ -414,7 +421,7 @@ export class RoomView {
         break;
       }
       case 'box': {
-        const wall = t.wall[this.level.roomKind];
+        const wall = this.wallColors();
         const g = extrudeShape(o.shape, { height: BOX_HEIGHT, bevel: 0.04 });
         this.outlined(g, [
           createToonMaterial({ color: wall.trim }),

@@ -11,10 +11,11 @@ export const CAMERA_PITCH_DEG = 55;
 const FOV = 30;
 const MAX_DPR = 2;
 /** Phones with little memory or few cores start, and stay, at a lower resolution ceiling. */
-const LOW_END_MAX_DPR = 1.5;
+const LOW_END_MAX_DPR = 2;
 const LOW_END_MEMORY_GB = 3;
 const LOW_END_CORES = 4;
-const MIN_DPR = 1;
+// Below this the edges of walls and tiles visibly turn to stairs, so the governor stops here.
+const MIN_DPR = 1.5;
 
 function isLowEndDevice(): boolean {
   const nav = navigator as Navigator & { deviceMemory?: number };
@@ -23,6 +24,7 @@ function isLowEndDevice(): boolean {
 
 const lowEnd = typeof navigator !== 'undefined' && isLowEndDevice();
 const dprCeiling = (): number => Math.min(window.devicePixelRatio || 1, lowEnd ? LOW_END_MAX_DPR : MAX_DPR);
+const dprFloor = (): number => Math.min(MIN_DPR, window.devicePixelRatio || 1);
 /** Frame interval (ms) above which resolution is lowered (a missed 60 Hz frame). */
 const SLOW_FRAME_MS = 21;
 /** Per-frame CPU work (ms) below which resolution may climb back. */
@@ -77,15 +79,14 @@ export class SceneView {
 
   constructor(private readonly container: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({
-      // Multisampling is the costliest part of a frame on weak phone GPUs; there the higher
-      // pixel ratio already smooths the edges enough.
-      antialias: !lowEnd,
+      // Smooth edges everywhere: without multisampling the room walls and tile edges look jagged.
+      antialias: true,
       alpha: true,
       powerPreference: 'high-performance',
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.setClearColor(0x000000, 0);
-    this.dpr = Math.max(MIN_DPR, dprCeiling());
+    this.dpr = Math.max(dprFloor(), dprCeiling());
     this.renderer.setPixelRatio(this.dpr);
     this.canvas = this.renderer.domElement;
     this.canvas.style.display = 'block';
@@ -267,9 +268,9 @@ export class SceneView {
     const slowShare = this.governorSlow / this.governorTime;
     this.governorTime = 0;
     this.governorSlow = 0;
-    const maxDpr = Math.max(MIN_DPR, dprCeiling());
+    const maxDpr = Math.max(dprFloor(), dprCeiling());
     let next = this.dpr;
-    if (slowShare > 0.6) next = Math.max(MIN_DPR, this.dpr - 0.25);
+    if (slowShare > 0.6) next = Math.max(dprFloor(), this.dpr - 0.25);
     else if (slowShare === 0 && this.statsValue.workMs < LIGHT_WORK_MS)
       next = Math.min(maxDpr, this.dpr + 0.25);
     if (next !== this.dpr) {

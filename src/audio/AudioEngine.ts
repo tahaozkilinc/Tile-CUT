@@ -177,6 +177,17 @@ export class AudioEngine {
   }
 
   /** The finishing shine: a quick sparkling arpeggio. */
+  /** Opening jingle: a bright rising arpeggio, a glassy "cut" swish and a warm final chord. */
+  intro(): boolean {
+    const ctx = this.ready();
+    if (!ctx || ctx.state !== 'running') return false;
+    [0, 4, 7, 12].forEach((s, i) => this.bell(semitone(BASE_NOTE_HZ, s), 0.16, 0.02, i * 0.12));
+    this.tone({ freq: 2400, duration: 0.18, wave: 'sawtooth', gain: 0.025, sweepTo: 900, delay: 0.5 });
+    [0, 4, 7, 12, 16].forEach((s) => this.bell(semitone(BASE_NOTE_HZ * 2, s), 0.09, 0.03, 0.72));
+    [12, 16, 19, 24].forEach((s, i) => this.bell(semitone(BASE_NOTE_HZ * 2, s), 0.05, 0.02, 0.95 + i * 0.07));
+    return true;
+  }
+
   shine(): void {
     [0, 4, 7, 12, 16, 19].forEach((s, i) => this.bell(semitone(BASE_NOTE_HZ * 2, s), 0.07, 0.04, i * 0.06));
   }

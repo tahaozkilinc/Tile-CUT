@@ -473,7 +473,6 @@ export class GameController {
       if (this.activeId) this.ctx.overlay.mark(e.clientX, e.clientY);
       this.lastFitAt = 0;
       this.lastScore = null;
-      this.hadLine = false;
       this.lastGrade = null;
       this.lastCut = null;
       this.wasFit = false;
@@ -726,18 +725,22 @@ export class GameController {
   private updatePreview(s: Stroke): void {
     const id = this.activeId;
     const mesh = id ? this.meshes.get(id) : undefined;
-    if (!id || !mesh || s.samples.length < 2 || !longEnough(s)) return;
-    const rough = this.session.interpret(id, this.tool, s.samples);
+    if (!id || !mesh || s.samples.length < 2) return;
+    // What the player sees is simply a line from the start dot to the finger. It never jumps to a
+    // snapped or extended line, never flickers away, and turns green once the cut would fit.
+    const first = s.samples[0];
+    const last = s.samples[s.samples.length - 1];
+    const drawn = (rough: { kind: string } | null): readonly Vec2[] =>
+      rough && rough.kind !== 'straight' ? s.samples : [first, last];
+    const rough = longEnough(s) ? this.session.interpret(id, this.tool, s.samples) : null;
     if (!rough) {
-      // A stroke that briefly leaves the piece keeps the last good line, so it never blinks away.
-      if (this.lastScore !== null || this.hadLine) return;
-      const raw = [s.samples[0], s.samples[s.samples.length - 1]];
-      this.cutLine.show(mesh, raw, mesh.height, mesh.scale.x, 'miss');
+      this.cutLine.show(mesh, drawn(null), mesh.height, mesh.scale.x, 'idle');
       this.restoreHighlight();
       this.strokeGuide = null;
+      this.lastCut = null;
+      this.ctx.overlay.label(null);
       return;
     }
-    this.hadLine = true;
     const { cut, guide } = this.snapToGuide(id, rough);
     if (guide && !this.strokeGuide) this.ctx.haptics.play('select');
     this.strokeGuide = guide;
@@ -759,7 +762,7 @@ export class GameController {
     // Green once the piece would pass (90% and up): line, gap and percentage all agree.
     const fits = this.lastGrade === 'perfect' || this.lastGrade === 'good';
     const tone: CutLineTone = fits ? (this.lastGrade as CutLineTone) : guide ? 'guide' : 'idle';
-    this.cutLine.show(mesh, cut.preview, mesh.height, mesh.scale.x, tone);
+    this.cutLine.show(mesh, drawn(rough), mesh.height, mesh.scale.x, tone);
     const slot = fits ? this.lastSlot : (guide?.slotId ?? null);
     if (slot) this.room.highlightSlot(slot, theme().cutLine[tone]);
     else this.restoreHighlight();
@@ -775,7 +778,6 @@ export class GameController {
   private wasFit = false;
   private lastFitAt = 0;
   private lastScore: number | null = null;
-  private hadLine = false;
 
   // ---- Event playback ---------------------------------------------------------------------------
 

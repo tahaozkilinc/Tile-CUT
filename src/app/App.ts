@@ -149,6 +149,7 @@ export class App implements AppServices {
     this.roomKinds = await campaignRoomKinds();
     this.save.update((d) => refreshQuestBoards(d, new Date(), workshopOpen(d)));
     this.applySettings();
+    if (splashWanted(location.search)) this.playIntroSound();
     this.ads.setAdsRemoved(this.save.data.purchases.removeAds);
     this.view.start();
     this.installLifecycle();
@@ -158,6 +159,22 @@ export class App implements AppServices {
     if (direct !== null) await this.playCampaign(Math.max(0, Number(direct) || 0));
     else this.showHome();
     await splash;
+  }
+
+  /**
+   * The opening jingle. Phones may hold sound back until the first touch; then it plays on that
+   * touch instead, if the title is still up.
+   */
+  private playIntroSound(): void {
+    this.audio.unlock();
+    if (this.audio.intro()) return;
+    const started = performance.now();
+    const onTouch = (): void => {
+      window.removeEventListener('pointerdown', onTouch, true);
+      this.audio.unlock();
+      if (performance.now() - started < 3500) window.setTimeout(() => this.audio.intro(), 60);
+    };
+    window.addEventListener('pointerdown', onTouch, true);
   }
 
   applySettings(): void {

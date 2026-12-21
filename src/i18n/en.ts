@@ -2,7 +2,7 @@ import type { Messages } from './tr';
 
 /** English copy, same voice as Turkish: a warm master tiler, short and friendly. */
 export const en: Messages = {
-  'app.title': 'Fayans Ustası',
+  'app.title': 'Tile Cut',
   'app.loading': 'Mixing the mortar...',
   'app.tagline': 'Cut. Fit. Make the room shine.',
 
