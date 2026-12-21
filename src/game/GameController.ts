@@ -3,7 +3,7 @@ import type { AudioEngine } from '../audio/AudioEngine';
 import type { Bounds } from '../geometry/bounds';
 import { boundsCenter } from '../geometry/bounds';
 import type { Placement } from '../geometry/fit';
-import { isOversize, placementGrade } from '../geometry/fit';
+import { GOOD_FIT, isOversize, placementGrade } from '../geometry/fit';
 import type { InterpretedCut } from '../geometry/gestures/types';
 import { pointInShape, shapeBounds, shapeCentroid } from '../geometry/shape';
 import type { AssistSettings } from '../geometry/snap';
@@ -124,7 +124,7 @@ interface Stroke {
 
 /** Whether a stroke is a deliberate cut rather than the wobble of a click. */
 /** Least time between two fit measurements of the live cut preview (ms). */
-const PREVIEW_FIT_MS = 90;
+const PREVIEW_FIT_MS = 120;
 
 interface CutPreview {
   readonly id: string;
@@ -524,6 +524,10 @@ export class GameController {
     // Cut exactly the line the player saw; re-reading the stroke after lift could pick another one.
     const seen = this.lastCut;
     this.lastCut = null;
+    // Finger brought back to the dot: no cut. (A closed loop also ends near its start, so only
+    // straight cuts are called off this way.)
+    const endGap = Math.hypot(e.clientX - s.startX, e.clientY - s.startY);
+    if (endGap < MIN_CUT_PX && (!seen || seen.cut.kind === 'straight')) return;
     void this.commitCut(s.samples, seen);
   }
 
@@ -686,7 +690,7 @@ export class GameController {
     }
     let cut = seen?.id === id ? seen.cut : null;
     if (!cut) {
-      const rough = this.session.interpret(id, this.tool, samples);
+      const rough = this.interpretStroke(id, samples);
       if (!rough) {
         this.rejectCut('invalid');
         return;
@@ -722,6 +726,22 @@ export class GameController {
     this.updatePreview(this.stroke);
   }
 
+  /**
+   * A straight cut runs through the start dot and where the finger is now, nothing else: pulling
+   * the finger back shortens or turns the line instead of keeping the farthest point reached.
+   */
+  private interpretStroke(id: string, samples: readonly Vec2[]): InterpretedCut | null {
+    const rough = this.session.interpret(id, this.tool, samples);
+    if (!rough || rough.kind !== 'straight' || samples.length < 2) return rough;
+    const a = samples[0];
+    const b = samples[samples.length - 1];
+    const line = Array.from({ length: 12 }, (_, i) => ({
+      x: a.x + ((b.x - a.x) * i) / 11,
+      y: a.y + ((b.y - a.y) * i) / 11,
+    }));
+    return this.session.interpret(id, this.tool, line);
+  }
+
   private updatePreview(s: Stroke): void {
     const id = this.activeId;
     const mesh = id ? this.meshes.get(id) : undefined;
@@ -732,7 +752,7 @@ export class GameController {
     const last = s.samples[s.samples.length - 1];
     const drawn = (rough: { kind: string } | null): readonly Vec2[] =>
       rough && rough.kind !== 'straight' ? s.samples : [first, last];
-    const rough = longEnough(s) ? this.session.interpret(id, this.tool, s.samples) : null;
+    const rough = longEnough(s) ? this.interpretStroke(id, s.samples) : null;
     if (!rough) {
       this.cutLine.show(mesh, drawn(null), mesh.height, mesh.scale.x, 'idle');
       this.restoreHighlight();
@@ -752,28 +772,40 @@ export class GameController {
     if (now - this.lastFitAt >= PREVIEW_FIT_MS) {
       this.lastFitAt = now;
       let best: Placement | null = null;
-      for (const p of this.session.previewCut(id, cut, true)?.placements ?? [])
+      for (const p of this.session.previewCut(id, cut, false)?.placements ?? [])
         if (p && (!best || p.score > best.score)) best = p;
       this.lastScore = best?.score ?? 0;
       this.lastGrade = best ? placementGrade(best) : null;
       this.lastSlot = best?.targetId ?? null;
+      this.lastHint = !best
+        ? null
+        : isOversize(best) || best.precision < best.coverage
+          ? 'big'
+          : best.score < GOOD_FIT
+            ? 'small'
+            : null;
     } else this.previewDirty = true;
     this.lastCut = { id, cut };
     // Green once the piece would pass (90% and up): line, gap and percentage all agree.
     const fits = this.lastGrade === 'perfect' || this.lastGrade === 'good';
     const tone: CutLineTone = fits ? (this.lastGrade as CutLineTone) : guide ? 'guide' : 'idle';
     this.cutLine.show(mesh, drawn(rough), mesh.height, mesh.scale.x, tone);
-    const slot = fits ? this.lastSlot : (guide?.slotId ?? null);
-    if (slot) this.room.highlightSlot(slot, theme().cutLine[tone]);
+    // The gap the piece is heading for stays lit while cutting, so there is always a reference.
+    const slot = this.lastSlot ?? guide?.slotId ?? null;
+    if (slot) this.room.highlightSlot(slot, theme().cutLine[fits ? tone : 'guide']);
     else this.restoreHighlight();
     if (fits && !this.wasFit) this.ctx.haptics.play('select');
     this.wasFit = fits;
     const start = this.ctx.view.toClient(this.bench.pieceToWorld(mesh, s.samples[0]));
-    this.ctx.overlay.label(`%${Math.floor((this.lastScore ?? 0) * 100)}`, start.x, start.y - 46, fits);
+    const pct = `%${Math.min(fits ? 100 : 89, Math.floor((this.lastScore ?? 0) * 100))}`;
+    const hint =
+      fits || !this.lastHint ? '' : ` ${t(this.lastHint === 'big' ? 'cut.tooBig' : 'cut.tooSmall')}`;
+    this.ctx.overlay.label(pct + hint, start.x, start.y - 46, fits);
   }
 
   private lastGrade: ReturnType<typeof placementGrade> = null;
   private lastSlot: string | null = null;
+  private lastHint: 'big' | 'small' | null = null;
   private lastCut: CutPreview | null = null;
   private wasFit = false;
   private lastFitAt = 0;

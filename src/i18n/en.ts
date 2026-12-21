@@ -57,6 +57,8 @@ export const en: Messages = {
 
   'reject.glass': 'Glass can not be cut, lay it as it is',
   'reject.noCuts': 'No cuts left on this slab',
+  'cut.tooBig': 'too big, trim more',
+  'cut.tooSmall': 'too small',
   'reject.invalid': 'That line does not split the slab',
   'reject.toolCannot': 'This tool can not make that cut',
   'reject.unknownPiece': 'Pick a slab first',

@@ -58,6 +58,8 @@ export const tr = {
 
   'reject.glass': 'Cam kesilmez, olduğu gibi döşenir',
   'reject.noCuts': 'Bu levhanın kesim hakkı bitti',
+  'cut.tooBig': 'büyük, biraz daha kes',
+  'cut.tooSmall': 'küçük',
   'reject.invalid': 'Bu çizgi levhayı ikiye ayırmıyor',
   'reject.toolCannot': 'Bu alet o kesimi yapamaz',
   'reject.unknownPiece': 'Önce bir levha seç',

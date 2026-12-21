@@ -6,7 +6,7 @@ import { productName } from '../presenters';
 import { button, icon, openPanel, segmented, toast, toggleRow, volumeRows } from '../components';
 import { h } from '../dom';
 
-export const APP_VERSION = '1.3.6';
+export const APP_VERSION = '1.3.7';
 
 /** Settings: sound, music, vibration, motion, colour-blind aid, magnet, language, purchases. */
 export function openSettings(app: AppServices, onChanged?: () => void): void {
