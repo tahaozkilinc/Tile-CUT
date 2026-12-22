@@ -17,7 +17,50 @@ export function cleanName(raw: string): string {
     .trim()
     .slice(0, NAME_MAX)
     .trim();
-  return [...kept].length >= NAME_MIN ? kept : '';
+  return [...kept].length >= NAME_MIN && !isRude(kept) ? kept : '';
+}
+
+/** Words a public board must not show (Turkish and English), matched without spaces or marks. */
+const RUDE = [
+  'amk',
+  'aq',
+  'orospu',
+  'oruspu',
+  'pic',
+  'piç',
+  'sik',
+  'sık',
+  'yarrak',
+  'yarak',
+  'göt',
+  'got',
+  'amcık',
+  'amcik',
+  'ibne',
+  'kahpe',
+  'pezevenk',
+  'gavat',
+  'siktir',
+  'fuck',
+  'shit',
+  'bitch',
+  'cunt',
+  'dick',
+  'pussy',
+  'nigger',
+  'nigga',
+  'whore',
+  'slut',
+  'fag',
+  'rape',
+  'hitler',
+  'nazi',
+];
+
+export function isRude(name: string): boolean {
+  const flat = name.toLocaleLowerCase('tr').replace(/[^\p{L}]/gu, '');
+  const words = name.toLocaleLowerCase('tr').split(/[^\p{L}]+/u);
+  return RUDE.some((w) => (w.length <= 3 ? words.includes(w) : flat.includes(w)));
 }
 
 export interface PlayerStats {

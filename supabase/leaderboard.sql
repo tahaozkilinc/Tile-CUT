@@ -39,3 +39,17 @@ create policy "own row insert" on public.leaderboard for insert to authenticated
 drop policy if exists "own row update" on public.leaderboard;
 create policy "own row update" on public.leaderboard for update to authenticated
   using (player_id = auth.uid()) with check (player_id = auth.uid());
+
+-- A player can leave the board: deletes their anonymous account, and with it their row.
+create or replace function public.delete_me() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then return; end if;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+revoke all on function public.delete_me() from public, anon;
+grant execute on function public.delete_me() to authenticated;
+drop policy if exists "own row delete" on public.leaderboard;
+create policy "own row delete" on public.leaderboard for delete to authenticated
+  using (player_id = (select auth.uid()));

@@ -229,6 +229,10 @@ export const en: Messages = {
   'house.done': 'House complete!',
   'house.bonus': 'House bonus: +{n} coins',
   'house.hint': '+{n} hint',
+  'profile.delete': 'Leave the board and delete my data',
+  'profile.deleteConfirm':
+    'Your name and board entry will be permanently deleted from the server. Your progress stays on this phone. Continue?',
+  'profile.deleted': 'Your board entry was deleted',
   'profile.title': 'My profile',
   'profile.name': 'Your master name (shown on the leaderboard)',
   'profile.namePlaceholder': 'Type your name',

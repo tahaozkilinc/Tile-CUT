@@ -229,6 +229,10 @@ export const tr = {
   'house.done': 'Ev tamamlandı!',
   'house.bonus': 'Ev bonusu: +{n} altın',
   'house.hint': '+{n} ipucu',
+  'profile.delete': 'Sıralamadan çık ve verilerimi sil',
+  'profile.deleteConfirm':
+    'Adın ve sıralamadaki kaydın sunucudan kalıcı olarak silinecek. Oyundaki ilerlemen telefonda kalır. Devam edilsin mi?',
+  'profile.deleted': 'Sıralama kaydın silindi',
   'profile.title': 'Profilim',
   'profile.name': 'Usta adın (sıralamada görünür)',
   'profile.namePlaceholder': 'Adını yaz',

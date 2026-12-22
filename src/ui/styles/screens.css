@@ -1011,3 +1011,18 @@
     animation: none;
   }
 }
+
+/* Quiet text button under the profile card: leave the board and delete the server data. */
+.profile__delete {
+  display: block;
+  margin: 10px auto 0;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--c-tulip, #c8322b);
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}

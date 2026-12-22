@@ -38,6 +38,21 @@ function saveName(app: AppServices, raw: string): boolean {
   return true;
 }
 
+/** Erases the player from the board (row and anonymous account) after a confirm. */
+async function deleteMe(app: AppServices, onChange: () => void, close: () => void): Promise<void> {
+  if (!window.confirm(t('profile.deleteConfirm'))) return;
+  const ok = await app.leaderboard.remove();
+  if (!ok) {
+    toast(t('board.offline'), 'warn');
+    return;
+  }
+  app.save.update((d) => (d.workshop.playerName = ''));
+  void app.save.flush();
+  toast(t('profile.deleted'), 'good');
+  onChange();
+  close();
+}
+
 function statTile(label: string, value: string): HTMLElement {
   return h('div', { class: 'record' }, h('span', { text: label }), h('strong', { text: value }));
 }
@@ -74,6 +89,16 @@ export function openProfile(app: AppServices, onChange: () => void): PanelHandle
         statTile(t('profile.levels'), String(stats.levels)),
       ),
       h('p', { class: 'panel__note', text: t('profile.note') }),
+      ...(app.leaderboard.online
+        ? [
+            h('button', {
+              class: 'link-button profile__delete',
+              text: t('profile.delete'),
+              attrs: { type: 'button' },
+              on: { click: () => void deleteMe(app, onChange, () => void panel.close()) },
+            }),
+          ]
+        : []),
     ],
     actions: [
       button({

@@ -19,6 +19,8 @@ export interface LeaderboardService {
   top(limit: number): Promise<LeaderboardRow[] | null>;
   /** 1-based place these totals would take; null when unknown. */
   rankOf(stats: Pick<PlayerStats, 'stars' | 'score'>): Promise<number | null>;
+  /** Erases this player's board row and anonymous account; true when nothing is left. */
+  remove(): Promise<boolean>;
 }
 
 /** No server configured yet: nothing is sent and nothing is invented. */
@@ -33,6 +35,9 @@ export class OfflineLeaderboard implements LeaderboardService {
   }
   rankOf(): Promise<number | null> {
     return Promise.resolve(null);
+  }
+  remove(): Promise<boolean> {
+    return Promise.resolve(true);
   }
 }
 
@@ -138,6 +143,25 @@ export class SupabaseLeaderboard implements LeaderboardService {
     const range = reply?.headers.get('content-range');
     const total = range ? Number(range.split('/')[1]) : NaN;
     return Number.isFinite(total) ? total + 1 : null;
+  }
+
+  async remove(): Promise<boolean> {
+    const session = this.session ?? this.loadSession();
+    if (!session) return true;
+    const fresh = await this.ensureSession();
+    const reply = await this.request('/rest/v1/rpc/delete_me', {
+      method: 'POST',
+      body: '{}',
+      token: fresh?.accessToken ?? session.accessToken,
+    });
+    if (!reply?.ok) return false;
+    this.session = null;
+    try {
+      this.storage.setItem(SESSION_KEY, 'null');
+    } catch {
+      // Nothing stored to forget.
+    }
+    return true;
   }
 
   private async ensureSession(): Promise<Session | null> {
