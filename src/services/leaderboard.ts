@@ -198,7 +198,11 @@ export class SupabaseLeaderboard implements LeaderboardService {
         method: o.method ?? 'GET',
         headers: {
           apikey: this.anonKey,
-          Authorization: `Bearer ${o.token ?? this.anonKey}`,
+          // New-style publishable keys (sb_publishable_...) are not JWTs and belong only in apikey;
+          // an old anon JWT is also sent as the bearer, as before.
+          ...(o.token || !this.anonKey.startsWith('sb_')
+            ? { Authorization: `Bearer ${o.token ?? this.anonKey}` }
+            : {}),
           'Content-Type': 'application/json',
           ...o.headers,
         },
