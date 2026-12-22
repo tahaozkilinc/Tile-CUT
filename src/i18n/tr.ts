@@ -77,6 +77,7 @@ export const tr = {
   'oom.restart': 'Baştan başla',
 
   'hint.thinking': 'Usta düşünüyor...',
+  'hint.discard': 'Tezgah dolu: yeni plaka gelsin diye bu parçayı çöpe at.',
   'hint.none': 'Şu an bir öneri yok, bir parça seçip dene',
   'hint.left': '{n} ipucu',
   'hint.more': 'İpucu (reklam)',

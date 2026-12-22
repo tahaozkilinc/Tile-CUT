@@ -1,7 +1,7 @@
 Fayans Ustasi - Generation report
-Levels: 150
-Solved by solver: 150 / 150
-Discarded candidate levels (unsolved or over the difficulty target): 1023
+Levels: 168
+Solved by solver: 168 / 168
+Discarded candidate levels (unsolved or over the difficulty target): 1084
 Levels generated from a relaxed plan: 0
 
 id    hs  archetype  room        tools mechanics                  slots slabs  par  waste  diff  sec nodes  solved
@@ -23,13 +23,13 @@ c015  3   beams      kitchen     2     -                              2     3   
 c016  3   slanted    hallway     2     -                              3     4    3    38%   5.4   27     2  YES
 c017  3   lshape     balcony     2     -                              4     3    2     8%   4.2   25     3  YES
 c018  3   rect       shop        2     -                              4     5    4    26%   6.2   34     4  YES
-c019  4   lshape     cafe        2     -                              3     2    2    58%   5.8   23     3  YES
+c019  4   lshape     cafe        2     -                              3     4    3    20%   5.0   27     3  YES
 c020  4   slanted    kitchen     2     pattern                        2     3    1    25%   3.7   16     2  YES  breather intro:pattern
 c021  4   beams      bathroom    2     -                              4     4    3    13%   6.8   32     4  YES
 c022  4   rect       cafe        2     -                              3     2    2    19%   6.3   23     3  YES
 c023  4   lshape     hallway     2     cutLimit                       2     2    1    50%   3.7   16     2  YES  intro:cutLimit
 c024  4   slanted    cafe        2     -                              4     3    3    17%   6.0   30     4  YES
-c025  5   columns    livingRoom  2     -                              3     4    1     8%   2.5   18     3  YES  breather
+c025  5   columns    livingRoom  2     -                              3     4    1     4%   2.4   18     3  YES  breather
 c026  5   beams      kitchen     2     -                              5     5    4     6%   8.1   39     5  YES
 c027  5   lshape     bathroom    2     thickness                      3     3    2    17%   5.1   23     3  YES  intro:thickness
 c028  5   rect       hallway     2     cutLimit                       4     5    2     0%   4.2   25     2  YES
@@ -72,10 +72,10 @@ c064  11  rect       bathroom    4     cutLimit,glass                 5     3   
 c065  11  pipes      laundry     4     -                              4     4    2    10%   5.4   25     4  YES  breather
 c066  11  rect       bathroom    4     -                              6     3    7    12%  10.2   53     6  YES
 c067  12  hamam      hamam       4     cutLimit,thickness             5     5    4    28%  12.0   41     5  YES
-c068  12  courtyard  courtyard   4     cutLimit,broken                5     4    5    29%  11.5   45     5  YES
+c068  12  courtyard  courtyard   4     cutLimit,broken                5     6    5    28%  11.5   45     5  YES
 c069  12  pipes      bathroom    4     cutLimit,cat                   5     5    3    10%  11.3   38     4  YES
 c070  12  hamam      hamam       4     -                              4     3    4    29%   6.0   34     4  YES  breather
-c071  12  courtyard  courtyard   4     cutLimit,thickness             6     5    5    14%  13.2   48     6  YES
+c071  12  courtyard  courtyard   4     cutLimit,thickness             5     3    6    24%  12.4   50     5  YES
 c072  12  pipes      bathroom    4     cutLimit                       6     5    3     3%  11.0   41     4  YES
 c073  13  hamam      hamam       4     broken,glass                   5     3    5    25%  12.3   45     5  YES
 c074  13  pool       poolside    4     glass,broken                   7     6    5    37%  11.8   50     6  YES
@@ -88,18 +88,18 @@ c080  14  lshape     shop        4     -                              5     5   
 c081  14  slanted    cafe        4     broken                         7     6    4    16%   9.5   42     6  YES
 c082  14  beams      kitchen     4     cutLimit                       6     4    7     7%  12.3   55     6  YES
 c083  14  pipes      cafe        4     pattern                        8     8    6    12%  14.0   59     8  YES
-c084  14  lshape     shop        4     cutLimit                       7     5    4     6%   9.8   42     6  YES
+c084  14  lshape     shop        4     cutLimit                       7     5    5    22%  10.3   46     6  YES
 c085  15  courtyard  courtyard   4     -                              2     2    2    54%   3.7   20     2  YES  breather
 c086  15  pool       poolside    4     glass                          7     6    5    35%  11.6   50     6  YES
-c087  15  courtyard  courtyard   4     broken                         5     5    6    33%  13.0   50     5  YES
+c087  15  courtyard  courtyard   4     broken                         5     5    5    33%  11.8   45     5  YES
 c088  15  pool       poolside    4     broken                         5     6    5    37%  12.3   45     5  YES
-c089  15  courtyard  courtyard   4     cutLimit,broken,thickness      8     8    6    25%  15.8   57     8  YES
+c089  15  courtyard  courtyard   4     cutLimit,broken,thickness      8     5    6    12%  15.2   57     6  YES
 c090  15  pool       poolside    4     -                              2     2    3    48%   6.5   25     2  YES  breather
 c091  16  pipes      bathroom    4     thickness,broken               6     5    5    21%  12.8   50     5  YES
 c092  16  lshape     kitchen     4     cutLimit,pattern               7     8    7    28%  14.1   57     7  YES
 c093  16  slanted    livingRoom  4     glass                          7     4    8    27%  13.1   60     7  YES
 c094  16  pipes      laundry     4     cat                            6     5    5    19%  13.0   50     6  YES
-c095  16  lshape     balcony     4     -                              5     5    2    16%   6.3   28     5  YES  breather
+c095  16  lshape     balcony     4     -                              5     6    3    18%   5.2   32     5  YES  breather
 c096  16  slanted    bathroom    4     cutLimit,glass,cat             7     4    7     5%  13.4   55     6  YES
 c097  17  slanted    terrace     4     broken                         7     7    6    34%  11.8   51     6  YES
 c098  17  pipes      terrace     4     cutLimit,broken                8     6    5    11%  14.2   55     7  YES
@@ -109,58 +109,76 @@ c101  17  pipes      terrace     4     pattern                        9    10   
 c102  17  pool       poolside    4     -                              8     7    7    24%  13.8   62     8  YES
 c103  18  pipes      bathroom    4     cutLimit,thickness,broken      7     5    6    22%  15.1   57     6  YES
 c104  18  hamam      hamam       4     cat                            8     8    7    19%  14.5   62     8  YES
-c105  18  courtyard  courtyard   4     -                              4     5    3    17%   7.9   34     4  YES  breather
+c105  18  courtyard  courtyard   4     -                              6     5    3     3%   7.8   35     6  YES  breather
 c106  18  pipes      bathroom    4     cutLimit,glass                 7     7    7    14%  16.2   61     7  YES
 c107  18  hamam      hamam       4     -                              9     4   10    54%  16.0   78     8  YES
-c108  18  courtyard  courtyard   4     -                              8     4    6    53%  11.5   57     6  YES
-c109  19  lshape     shop        4     pattern,cat                    7     4    7    28%  14.3   55     6  YES
+c108  18  courtyard  courtyard   4     -                              8     4    7    41%  13.9   62     6  YES
+c109  19  lshape     shop        4     pattern,cat                    7     4    5    10%   8.7   46     5  YES
 c110  19  slanted    cafe        4     -                              6     6    3    15%   6.5   35     5  YES  breather
-c111  19  columns    kitchen     4     pattern                        8     7    6    10%  11.6   55     8  YES
+c111  19  columns    kitchen     4     pattern                        8     9    6    20%  15.5   59     8  YES
 c112  19  pipes      bathroom    4     cutLimit,pattern,cat           7     7    5    10%  14.5   52     7  YES
-c113  19  pool       poolside    4     cutLimit,glass                 9     7    6    19%  15.7   60     7  YES
+c113  19  pool       poolside    4     cutLimit,glass                 9     7    7    18%  16.8   64     8  YES
 c114  19  lshape     livingRoom  4     broken                         8     7    9    40%  14.8   69     7  YES
 c115  20  pipes      cafe        4     -                              6     7    3    15%   8.7   41     6  YES  breather
-c116  20  courtyard  courtyard   4     -                              8     9    7    27%  13.0   62     8  YES
+c116  20  courtyard  courtyard   4     -                              8     9    9    27%  15.3   71     8  YES
 c117  20  hamam      hamam       4     cutLimit,pattern               7     6    9    28%  16.9   68     7  YES
 c118  20  pool       poolside    4     cutLimit,glass,thickness       7     6    6    11%  14.8   55     7  YES
 c119  20  pipes      cafe        4     cutLimit,broken,cat            9     9    6     8%  16.5   62     8  YES
-c120  20  courtyard  courtyard   4     -                              3     3    3    38%   8.5   31     3  YES  breather
+c120  20  courtyard  courtyard   4     -                              4     3    3     9%   8.5   34     4  YES  breather
 c121  21  pipes      terrace     4     cutLimit,thickness             8     7    6    10%  16.6   59     7  YES
 c122  21  pool       poolside    4     thickness                      9     9    7    29%  13.7   64     9  YES
-c123  21  slanted    garden      4     -                              9     7    9    12%  15.7   69     9  YES
+c123  21  slanted    garden      4     -                              9     8    9    26%  13.5   69     9  YES
 c124  21  pipes      terrace     4     cat,glass                      8     8    7    22%  16.5   64     7  YES
 c125  21  pool       poolside    4     -                              7     7    3    14%   8.3   41     7  YES  breather
 c126  21  slanted    terrace     4     cutLimit,pattern,thickness     3     3   13    31%  19.4   76     3  YES
-c127  22  courtyard  courtyard   4     cutLimit,broken,glass          8     8    8    17%  17.5   66     8  YES
+c127  22  courtyard  courtyard   4     cutLimit,broken,glass          8     8    8    15%  17.5   66     8  YES
 c128  22  pipes      shop        4     cat                            9     4    9    21%  17.0   75     8  YES
 c129  22  lshape     kitchen     4     -                              5     4   14    30%  21.0   86     4  YES
 c130  22  courtyard  courtyard   4     -                              3     4    3    33%   8.3   31     3  YES  breather
-c131  22  pipes      shop        4     -                             10     6    6     7%  14.9   64     9  YES
+c131  22  pipes      shop        4     -                             10     7    7    13%  15.0   69     9  YES
 c132  22  lshape     shop        4     cutLimit,cat                   4     2   10    48%  18.5   65     3  YES
-c133  23  slanted    shop        4     cutLimit,cat,pattern           8     6    8    35%  17.7   62     8  YES
+c133  23  slanted    shop        4     cutLimit,cat,pattern           8     7    9    27%  16.1   67     8  YES
 c134  23  lshape     bathroom    4     cutLimit,cat                   9     9    7    10%  13.2   62     9  YES
-c135  23  rect       shop        4     -                              7     4    4     0%   8.3   42     5  YES  breather
+c135  23  rect       shop        4     -                              7     4    5    22%   7.3   46     5  YES  breather
 c136  23  pipes      hallway     4     cutLimit                       8     4    8    26%  15.8   68     6  YES
-c137  23  beams      cafe        4     cutLimit                      10     8    7     6%  15.5   65    10  YES
+c137  23  beams      cafe        4     cutLimit                      10     9   11    11%  18.3   83    10  YES
 c138  23  slanted    shop        4     cutLimit,glass                 9     5    9     7%  14.7   69     9  YES
 c139  24  pipes      terrace     4     -                              8     4    8    16%  16.9   68     8  YES
 c140  24  slanted    kitchen     4     -                              7     7    3    14%   7.2   37     6  YES  breather
 c141  24  pool       poolside    4     cutLimit,cat                   9     9    8    40%  16.6   69    11  YES
-c142  24  courtyard  courtyard   4     broken,glass                   8     9    8    20%  16.0   66     8  YES
-c143  24  pipes      bathroom    4     cutLimit,cat                  10     7    7    14%  18.8   69     8  YES
+c142  24  courtyard  courtyard   4     broken,glass                   8     8    7    27%  19.1   62     8  YES
+c143  24  pipes      bathroom    4     cutLimit,cat                  10     6    6    14%  17.4   64     7  YES
 c144  24  slanted    terrace     4     cutLimit                       9     4   11    18%  16.6   78     8  YES
-c145  25  columns    livingRoom  4     -                              8     7    3     1%   6.9   40     7  YES  breather
+c145  25  columns    livingRoom  4     -                              8     8    5    17%   8.2   49     8  YES  breather
 c146  25  pipes      bathroom    4     cutLimit,pattern,cat          10     5    8    14%  17.3   73     7  YES
 c147  25  pool       poolside    4     thickness                     10     8    8    30%  18.2   71     9  YES
 c148  25  beams      balcony     4     cutLimit                       9     5   11    13%  17.3   80     8  YES
 c149  25  hamam      hamam       4     thickness,broken              10    11    8    23%  17.3   71    10  YES
-c150  25  courtyard  courtyard   4     -                              8     5    7    13%  10.1   58     7  YES  breather
+c150  25  courtyard  courtyard   4     -                              8     4    6    22%   9.9   53     6  YES  breather
+c151  26  columns    bathroom    4     cat,cutLimit                   9     9    8    13%  17.7   71     9  YES
+c152  26  beams      bathroom    4     cutLimit,pattern,glass        10     7    8     8%  16.6   69     9  YES
+c153  26  slanted    kitchen     4     cutLimit,glass,thickness      10     8    7    16%  14.4   63     9  YES
+c154  26  pipes      bathroom    4     cutLimit                       9     9    8    23%  16.8   71     9  YES
+c155  26  lshape     hallway     4     -                              8     8    4     7%   8.6   46     8  YES  breather
+c156  26  hamam      hamam       4     cutLimit                      10     5   12    27%  19.3   89     8  YES
+c157  27  columns    livingRoom  4     cutLimit,thickness,broken      9     9   11    24%  18.8   80     7  YES
+c158  27  pool       poolside    4     thickness,cutLimit            10    10    8    24%  20.1   71    11  YES
+c159  27  beams      shop        4     pattern,broken,cutLimit       10    10   11    26%  20.1   83    10  YES
+c160  27  slanted    livingRoom  4     -                              8     8    5    10%   8.5   49     8  YES  breather
+c161  27  courtyard  courtyard   4     cutLimit,broken,thickness     10     8    9    22%  19.9   76    10  YES
+c162  27  pipes      livingRoom  4     cutLimit,cat                  10     5   10    24%  18.3   82     9  YES
+c163  28  beams      livingRoom  4     cutLimit,glass,cat             9     7    8    13%  19.0   67     8  YES
+c164  28  hamam      hamam       4     cutLimit,pattern,glass        10    10    9    27%  19.7   76    13  YES
+c165  28  courtyard  courtyard   4     -                              8     9    4    17%   9.6   48     8  YES  breather
+c166  28  lshape     kitchen     4     cutLimit,glass                 9     4    6     7%  10.9   56     7  YES
+c167  28  slanted    livingRoom  4     cutLimit,broken               10     8   12    21%  20.3   85     8  YES
+c168  28  columns    garden      4     cutLimit                      10     5   13    15%  21.1   92     9  YES
 
 Difficulty by house (mean score, mean estimated seconds):
   house  1: score   3.9  seconds  21
   house  2: score   4.3  seconds  25
   house  3: score   4.5  seconds  25
-  house  4: score   5.4  seconds  23
+  house  4: score   5.3  seconds  24
   house  5: score   5.1  seconds  27
   house  6: score   6.1  seconds  31
   house  7: score   7.3  seconds  33
@@ -168,22 +186,25 @@ Difficulty by house (mean score, mean estimated seconds):
   house  9: score   9.4  seconds  37
   house 10: score   8.1  seconds  38
   house 11: score   8.6  seconds  38
-  house 12: score  10.8  seconds  41
+  house 12: score  10.7  seconds  42
   house 13: score  11.1  seconds  46
-  house 14: score  10.5  seconds  46
-  house 15: score  10.5  seconds  41
-  house 16: score  12.1  seconds  50
+  house 14: score  10.6  seconds  47
+  house 15: score  10.2  seconds  40
+  house 16: score  11.9  seconds  51
   house 17: score  12.4  seconds  54
-  house 18: score  13.5  seconds  58
-  house 19: score  12.9  seconds  54
-  house 20: score  13.1  seconds  53
-  house 21: score  15.0  seconds  62
+  house 18: score  13.9  seconds  59
+  house 19: score  12.8  seconds  54
+  house 20: score  13.5  seconds  55
+  house 21: score  14.7  seconds  62
   house 22: score  16.2  seconds  65
-  house 23: score  14.2  seconds  61
-  house 24: score  15.3  seconds  65
-  house 25: score  14.5  seconds  66
+  house 23: score  14.2  seconds  66
+  house 24: score  15.6  seconds  63
+  house 25: score  14.7  seconds  66
+  house 26: score  15.6  seconds  68
+  house 27: score  17.6  seconds  74
+  house 28: score  16.8  seconds  71
 
-Breather levels easier than the 4 levels before them: 30 / 30
-Estimated length: short (<=35 s) 57, medium 44, long (>=55 s) 49
+Breather levels easier than the 4 levels before them: 33 / 33
+Estimated length: short (<=35 s) 57, medium 49, long (>=55 s) 62
 
-Total generation time: 146.8 s
+Total generation time: 176.5 s

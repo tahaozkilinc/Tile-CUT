@@ -208,6 +208,28 @@ const tr: StoryCopy = {
       lines: ['Herkes seni izliyor!', 'Ben toplantıdayım, sen işte.'],
       thanks: 'Bütün ekip zemine bayıldı. Keşke kodum da senin kesimlerin kadar temiz olsa!',
     },
+    {
+      title: 'Tarihi hamam restorasyonu',
+      customer: 'Hüseyin Usta',
+      story:
+        'Kırk yıldır bu hamamın kurnalarına bakarım. Kubbenin altı sana emanet, tek bir çatlak kalmasın.',
+      lines: ['Taşı tanı, sonra kes.', 'Acele işe şeytan karışır.'],
+      thanks: 'Ustam bile böyle döşeyemezdi. Elinin emeğine sağlık!',
+    },
+    {
+      title: "Bodrum'da taş konak",
+      customer: 'Sofia',
+      story: "Atinalıyım, Bodrum'a aşık oldum. Avlu, havuz, kolonlar... Her kesim tam olmalı, fazlası yok.",
+      lines: ['Tek kesim, tek şans.', 'Kolonlara dikkat!'],
+      thanks: 'Avlum bir müze gibi oldu. Efharisto, usta!',
+    },
+    {
+      title: 'Ustalar ustasının sınavı',
+      customer: 'Nazlı Hoca',
+      story: 'Fayans okulunun hocasıyım. Bu ev son sınavın: her oda zor, her kesim sayılı.',
+      lines: ['Göz ölçüsü yetmez.', 'Sınav başladı!'],
+      thanks: 'Tebrikler, artık sen de ustalar ustasısın!',
+    },
   ],
   reactions: {
     3: [
@@ -409,6 +431,30 @@ const en: StoryCopy = {
         'I came from Bengaluru. My office is far away, but the internet is right here. My home office and bathroom need some debugging.',
       lines: ['Everyone is watching you!', "I'm in a meeting, you're at work."],
       thanks: 'The whole team loves the floor. If only my code were as clean as your cuts!',
+    },
+    {
+      title: 'Historic hamam restoration',
+      customer: 'Master Hüseyin',
+      story:
+        'I have looked after these marble basins for forty years. The floor under the dome is yours: not one crack may stay.',
+      lines: ['Know the stone, then cut.', 'Haste makes waste.'],
+      thanks: 'Not even my own master could lay it like this. Bless your hands!',
+    },
+    {
+      title: 'Stone mansion in Bodrum',
+      customer: 'Sofia',
+      story:
+        'I am from Athens and fell in love with Bodrum. Courtyard, pool, columns... every cut must be exact, no extras.',
+      lines: ['One cut, one chance.', 'Mind the columns!'],
+      thanks: 'My courtyard looks like a museum. Efharisto, master!',
+    },
+    {
+      title: "The master's final exam",
+      customer: 'Teacher Nazlı',
+      story:
+        'I teach at the tile school. This house is your final exam: every room is hard, every cut is counted.',
+      lines: ['Eyeballing is not enough.', 'The exam has begun!'],
+      thanks: 'Congratulations, you are now a master of masters!',
     },
   ],
   reactions: {

@@ -36,6 +36,8 @@ export interface SolverStep {
   readonly cuts: readonly SolverCut[];
   /** True when the piece needed no cut and was placed with a tap. */
   readonly tapped: boolean;
+  /** Pieces thrown away first, to make room on a full bench for the next slab. */
+  readonly discard?: readonly string[];
 }
 
 export interface SolveResult {
@@ -240,18 +242,22 @@ function playCandidate(session: LevelSession, candidate: Candidate, slotId: stri
 }
 
 /** Throws away the least promising piece so the next slab can come onto a full bench. */
-function makeRoom(session: LevelSession): boolean {
-  if (session.queueCount === 0 || session.bench.length === 0) return false;
+function makeRoom(session: LevelSession): string | null {
+  if (session.queueCount === 0 || session.bench.length === 0) return null;
   const smallest = [...session.bench].sort((a, b) => a.area - b.area)[0];
   session.discard(smallest.id);
-  return true;
+  return smallest.id;
 }
 
 class Search {
   nodes = 0;
   constructor(private readonly maxNodes: number) {}
 
-  run(session: LevelSession, steps: SolverStep[]): { session: LevelSession; steps: SolverStep[] } | null {
+  run(
+    session: LevelSession,
+    steps: SolverStep[],
+    pending: readonly string[] = [],
+  ): { session: LevelSession; steps: SolverStep[] } | null {
     if (session.complete) return { session, steps };
     if (++this.nodes > this.maxNodes) return null;
     const slots = [...session.openSlots].sort((a, b) => shapeArea(b.shape) - shapeArea(a.shape));
@@ -260,8 +266,9 @@ class Search {
       if (candidates.length === 0) continue;
       for (const candidate of candidates) {
         const trial = session.clone();
-        const step = playCandidate(trial, candidate, slot.id);
-        if (!step) continue;
+        const played = playCandidate(trial, candidate, slot.id);
+        if (!played) continue;
+        const step = pending.length > 0 ? { ...played, discard: pending } : played;
         const solved = this.run(trial, [...steps, step]);
         if (solved) return solved;
         if (this.nodes > this.maxNodes) return null;
@@ -269,7 +276,8 @@ class Search {
       return null;
     }
     const trial = session.clone();
-    return makeRoom(trial) ? this.run(trial, steps) : null;
+    const thrown = makeRoom(trial);
+    return thrown ? this.run(trial, steps, [...pending, thrown]) : null;
   }
 }
 

@@ -1,5 +1,5 @@
 import { GeometryError, subtract } from '../geometry/boolean';
-import { boundsHeight, boundsWidth } from '../geometry/bounds';
+import { boundsHeight, boundsOf, boundsWidth } from '../geometry/bounds';
 import type { Shape } from '../geometry/shape';
 import { makeShape, rectShape, shapeArea, shapeBounds, shapeCentroid } from '../geometry/shape';
 import type { QuarterTurns } from '../geometry/vec';
@@ -265,6 +265,9 @@ function withBudgets(level: LevelDef, solve: SolveResult, slack: number): LevelD
   return { ...level, slabs };
 }
 
+/** Thinnest gap (bounding box side, in tiles) a level may ask the player to fill. */
+const MIN_SLOT_THICKNESS = 0.25;
+
 function attempt(params: LevelParams, seed: number): GeneratedLevel {
   const rng = new Rng(seed);
   const room = withTilingCircles(buildRoom(params.archetype, rng, params.size), params.tiling);
@@ -281,6 +284,13 @@ function attempt(params: LevelParams, seed: number): GeneratedLevel {
     rotations,
     tool: d.cell.tool ?? 'glassCutter',
   }));
+  // A gap thinner than this is a sliver: nearly impossible to cut by finger, so the seed is dropped.
+  for (const slot of slots) {
+    const b = boundsOf(slot.shape.outer);
+    if (Math.min(b.maxX - b.minX, b.maxY - b.minY) < MIN_SLOT_THICKNESS) {
+      throw new AttemptFailed('sliver gap');
+    }
+  }
   const tiles: TileDef[] = [
     ...cells.filter((c) => !chosen.includes(c)).map((c) => ({ shape: c.shape, cellOrigin: c.cellOrigin })),
     ...accentTiles(room, params.tiling),

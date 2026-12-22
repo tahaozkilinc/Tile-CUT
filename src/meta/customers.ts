@@ -179,6 +179,23 @@ export const CUSTOMERS: readonly CustomerLook[] = [
     skin: SKIN.deep,
     accessory: 'headphones',
   }),
+  look({
+    style: 'bald',
+    hair: HAIR.gray,
+    facial: 'mustache',
+    shirt: '#2b5fb8',
+    backdrop: '#f5b82e',
+    elder: true,
+  }),
+  look({
+    style: 'long',
+    hair: HAIR.black,
+    shirt: '#ffffff',
+    backdrop: '#1fb5b0',
+    skin: SKIN.tan,
+    accessory: 'hoops',
+  }),
+  look({ style: 'bun', hair: HAIR.brown, shirt: '#c0392b', backdrop: '#8be8df', accessory: 'freckles' }),
 ];
 
 export const customerOf = (house: number): CustomerLook =>

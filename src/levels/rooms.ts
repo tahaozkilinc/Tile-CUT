@@ -29,6 +29,7 @@ const SHALLOW_RUN_MAX = 2;
 const SLOPES = [1, 1, 0.5, 2];
 const MAX_COLUMNS = 2;
 const COLUMN_SPACING = 0.5;
+const COLUMN_ATTEMPTS = 40;
 const POOL_RADIUS_MIN = 0.875;
 const POOL_RADIUS_MAX = 1.5;
 const HAMAM_CHAMFER_MIN = 0.75;
@@ -45,8 +46,8 @@ const FOUNTAIN_RADIUS_MIN = 0.875;
 const FOUNTAIN_RADIUS_MAX = 1.25;
 const COURTYARD_COLUMN_SIZE = 0.5;
 const COURTYARD_COLUMN_INSET_MIN = 0.5;
-const COURTYARD_COLUMN_INSET_MAX = 1;
 const COURTYARD_COLUMN_FROM_BACK = 1.125;
+const COURTYARD_FOUNTAIN_CLEARANCE = 0.375;
 const MAX_GRID_OFFSET = 0.875;
 /** Wall columns ("kiris"): how many, how wide along the wall and how far they stand out of it. */
 const MAX_BEAMS = 3;
@@ -123,23 +124,36 @@ function slanted(rng: Rng, w: number, h: number): Draft {
   return { outline: carveRect(w, h, cuts), obstacles: [], circles: [] };
 }
 
-function columns(rng: Rng, w: number, h: number): Draft {
+/**
+ * True when a column edge range [a, a + size] crosses at least one tile joint and both faces keep
+ * clear of every joint, so the tiles around it get real notches instead of a column floating on a
+ * single tile or a sliver too thin to cut.
+ */
+function straddlesJoint(a: number, size: number, origin: number): boolean {
+  if (jointDistance(a, origin) < BEAM_JOINT_CLEARANCE) return false;
+  if (jointDistance(a + size, origin) < BEAM_JOINT_CLEARANCE) return false;
+  return Math.floor(a - origin) !== Math.floor(a + size - origin);
+}
+
+function columns(rng: Rng, w: number, h: number, gridOrigin: Vec2): Draft {
   const count = rng.int(1, MAX_COLUMNS);
   const obstacles: ObstacleDef[] = [];
-  for (let i = 0; i < count; i++) {
+  for (let attempt = 0; attempt < COLUMN_ATTEMPTS && obstacles.length < count; attempt++) {
     const size = rng.pick(COLUMN_SIZES);
     const x = rng.stepped(MIN_WALL_CLEARANCE, w - size - MIN_WALL_CLEARANCE, LAYOUT_STEP);
     const y = rng.stepped(MIN_WALL_CLEARANCE, h - size - MIN_WALL_CLEARANCE, LAYOUT_STEP);
-    const overlaps = obstacles.some((o) => {
-      const b = boundsOf(o.shape.outer);
-      return (
-        x < b.maxX + COLUMN_SPACING &&
-        x + size > b.minX - COLUMN_SPACING &&
-        y < b.maxY + COLUMN_SPACING &&
-        y + size > b.minY - COLUMN_SPACING
-      );
-    });
-    if (!overlaps) obstacles.push({ kind: 'column', shape: rectShape(x, y, size, size) });
+    // A column must cross a joint on at least one axis and keep both faces clear on both axes.
+    const okX =
+      jointDistance(x, gridOrigin.x) >= BEAM_JOINT_CLEARANCE &&
+      jointDistance(x + size, gridOrigin.x) >= BEAM_JOINT_CLEARANCE;
+    const okY =
+      jointDistance(y, gridOrigin.y) >= BEAM_JOINT_CLEARANCE &&
+      jointDistance(y + size, gridOrigin.y) >= BEAM_JOINT_CLEARANCE;
+    if (!okX || !okY) continue;
+    if (!straddlesJoint(x, size, gridOrigin.x) && !straddlesJoint(y, size, gridOrigin.y)) continue;
+    const shape = rectShape(x, y, size, size);
+    if (obstacles.some((o) => boxesClash(o.shape, shape, COLUMN_SPACING))) continue;
+    obstacles.push({ kind: 'column', shape });
   }
   return { outline: rectRing(0, 0, w, h), obstacles, circles: [] };
 }
@@ -310,7 +324,7 @@ function pipes(rng: Rng, w: number, h: number, gridOrigin: Vec2): Draft {
   return { outline: rectRing(0, 0, w, h), obstacles, circles };
 }
 
-function courtyard(rng: Rng, w: number, h: number): Draft {
+function courtyard(rng: Rng, w: number, h: number, gridOrigin: Vec2): Draft {
   const radius = rng.stepped(FOUNTAIN_RADIUS_MIN, FOUNTAIN_RADIUS_MAX, LAYOUT_STEP);
   const center = vec(
     Math.round(w / 2 / LAYOUT_STEP) * LAYOUT_STEP,
@@ -319,12 +333,34 @@ function courtyard(rng: Rng, w: number, h: number): Draft {
   const circle: Circle = { center, radius };
   const obstacles: ObstacleDef[] = [{ kind: 'fountain', shape: makeShape(circleRing(circle)), circle }];
   const size = COURTYARD_COLUMN_SIZE;
-  const x = rng.stepped(COURTYARD_COLUMN_INSET_MIN, COURTYARD_COLUMN_INSET_MAX, LAYOUT_STEP);
-  obstacles.push({ kind: 'column', shape: rectShape(x, h - COURTYARD_COLUMN_FROM_BACK, size, size) });
-  obstacles.push({
-    kind: 'column',
-    shape: rectShape(w - x - size, h - COURTYARD_COLUMN_FROM_BACK, size, size),
-  });
+  // A pair of columns by the back wall: each crosses a tile joint, keeps clear of the joints and of
+  // the fountain. Rooms where no spot works simply keep the fountain alone.
+  const spots: { x: number; y: number }[] = [];
+  for (let x = COURTYARD_COLUMN_INSET_MIN; x <= w / 2 - size; x += LAYOUT_STEP) {
+    for (
+      let y = h - COURTYARD_COLUMN_FROM_BACK - 0.5;
+      y <= h - COURTYARD_COLUMN_FROM_BACK + 0.5;
+      y += LAYOUT_STEP
+    ) {
+      const mx = w - x - size;
+      const okAxis = (a: number, o: number) =>
+        jointDistance(a, o) >= BEAM_JOINT_CLEARANCE && jointDistance(a + size, o) >= BEAM_JOINT_CLEARANCE;
+      if (!okAxis(x, gridOrigin.x) || !okAxis(mx, gridOrigin.x) || !okAxis(y, gridOrigin.y)) continue;
+      const crosses = (a: number, o: number) => straddlesJoint(a, size, o);
+      if (!(crosses(x, gridOrigin.x) || crosses(y, gridOrigin.y))) continue;
+      if (!(crosses(mx, gridOrigin.x) || crosses(y, gridOrigin.y))) continue;
+      const near = Math.max(Math.abs(center.x - (x + size / 2)) - size / 2, 0);
+      const nearY = Math.max(Math.abs(center.y - (y + size / 2)) - size / 2, 0);
+      if (Math.hypot(near, nearY) < radius + COURTYARD_FOUNTAIN_CLEARANCE) continue;
+      if (y + size > h - 0.25) continue;
+      spots.push({ x, y });
+    }
+  }
+  if (spots.length > 0) {
+    const { x, y } = rng.pick(spots);
+    obstacles.push({ kind: 'column', shape: rectShape(x, y, size, size) });
+    obstacles.push({ kind: 'column', shape: rectShape(w - x - size, y, size, size) });
+  }
   return { outline: rectRing(0, 0, w, h), obstacles, circles: [circle] };
 }
 
@@ -340,7 +376,7 @@ function draftRoom(archetype: Archetype, rng: Rng, size: RoomSize, gridOrigin: V
     case 'beams':
       return beams(rng, w, h, gridOrigin);
     case 'columns':
-      return columns(rng, w, h);
+      return columns(rng, w, h, gridOrigin);
     case 'pool':
       return pool(rng, w, h);
     case 'hamam':
@@ -348,7 +384,7 @@ function draftRoom(archetype: Archetype, rng: Rng, size: RoomSize, gridOrigin: V
     case 'pipes':
       return pipes(rng, w, h, gridOrigin);
     case 'courtyard':
-      return courtyard(rng, w, h);
+      return courtyard(rng, w, h, gridOrigin);
   }
 }
 

@@ -3,13 +3,13 @@ import type { AudioEngine } from '../audio/AudioEngine';
 import type { Bounds } from '../geometry/bounds';
 import { boundsCenter } from '../geometry/bounds';
 import type { Placement } from '../geometry/fit';
-import { GOOD_FIT, isOversize, placementGrade } from '../geometry/fit';
+import { GOOD_FIT, gradeFit, isOversize, placementGrade } from '../geometry/fit';
 import type { InterpretedCut } from '../geometry/gestures/types';
 import { pointInShape, shapeBounds, shapeCentroid } from '../geometry/shape';
 import type { AssistSettings } from '../geometry/snap';
 import { pointSegmentDistance } from '../geometry/segment';
 import type { Vec2 } from '../geometry/vec';
-import { distance, rotateQuarter } from '../geometry/vec';
+import { distance, rotateQuarter, vec } from '../geometry/vec';
 import { t } from '../i18n';
 import type { SolverCut, SolverStep } from '../levels/solver';
 import { solveSession } from '../levels/solver';
@@ -252,6 +252,11 @@ export class GameController {
     return this.finished;
   }
 
+  /** Makes a bench piece the active one without the selection animation (autoplay test only). */
+  selectForTest(pieceId: string): void {
+    if (this.session.piece(pieceId)) this.activeId = pieceId;
+  }
+
   async scrapActive(): Promise<void> {
     if (!this.activeId || this.locked || this.finished) return;
     await this.play(this.session.discard(this.activeId));
@@ -281,7 +286,21 @@ export class GameController {
     const probe = this.session.clone();
     probe.setBlockedSlot(null);
     const result = solveSession(probe);
-    return result.solved ? (result.steps[0] ?? null) : null;
+    if (result.solved) return result.steps[0] ?? null;
+    // The solver's exact geometry can miss a hand-cut piece that the game would still accept:
+    // suggest placing any bench piece that already fits an open gap.
+    for (const piece of probe.bench) {
+      const placement = probe.previewPlace(piece.id);
+      if (
+        placement &&
+        !isOversize(placement) &&
+        gradeFit(placement.score) !== 'miss' &&
+        gradeFit(placement.score)
+      ) {
+        return { slotId: placement.targetId, pieceId: piece.id, cuts: [], tapped: true };
+      }
+    }
+    return null;
   }
 
   /**
@@ -294,6 +313,15 @@ export class GameController {
     this.ctx.overlay.toast(t('hint.thinking'));
     await new Promise((r) => setTimeout(r, 30));
     const step = this.nextStep();
+    // The bench is full: the master's plan starts by throwing a piece away to bring the next slab.
+    const toScrap = step?.discard?.find((id) => this.session.piece(id));
+    if (step && toScrap) {
+      if (toScrap !== this.activeId) await this.select(toScrap);
+      const mesh = this.meshes.get(toScrap);
+      if (mesh) void this.pulse(mesh);
+      this.ctx.overlay.toast(t('hint.discard'), 'good');
+      return true;
+    }
     const piece = step ? this.session.piece(step.pieceId) : undefined;
     if (!step || !piece) {
       this.ctx.overlay.toast(t('hint.none'), 'warn');
@@ -409,7 +437,18 @@ export class GameController {
   pieceCenterClient(pieceId: string): { x: number; y: number } | null {
     const piece = this.session.piece(pieceId);
     if (!piece) return null;
-    return this.localToClient(pieceId, shapeCentroid(piece.shape));
+    // The centroid of a tile with a hole can fall in the hole; tap the nearest point on the tile.
+    const c = shapeCentroid(piece.shape);
+    if (pointInShape(c, piece.shape)) return this.localToClient(pieceId, c);
+    const b = shapeBounds(piece.shape);
+    let best: Vec2 | null = null;
+    for (let i = 1; i < 16; i++) {
+      for (let j = 1; j < 16; j++) {
+        const p = vec(b.minX + ((b.maxX - b.minX) * i) / 16, b.minY + ((b.maxY - b.minY) * j) / 16);
+        if (pointInShape(p, piece.shape) && (!best || distance(p, c) < distance(best, c))) best = p;
+      }
+    }
+    return this.localToClient(pieceId, best ?? c);
   }
 
   dispose(): void {

@@ -1410,6 +1410,11 @@ export function patternHarmony(id: PatternId, fallback: PatternHarmony): Pattern
     bin.w += w;
   }
   const top = bins.reduce((best, bin) => (bin.w > best.w ? bin : best));
+  // A floor with no colourful pixel at all (plain white, grey or black) keeps the room's own colours.
+  if (top.w === 0) {
+    harmonyCache.set(id, fallback);
+    return fallback;
+  }
   const r = top.r;
   const g = top.g;
   const b = top.b;

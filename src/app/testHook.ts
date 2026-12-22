@@ -9,6 +9,8 @@ export interface TestStep {
   readonly tapped: boolean;
   readonly tool: string | null;
   readonly samples: readonly Vec2[];
+  /** Pieces to throw away first so the next slab comes onto a full bench. */
+  readonly discard: readonly string[];
 }
 
 /**
@@ -37,6 +39,7 @@ export function installTestHook(app: App): void {
         slotId: step.slotId,
         tapped: step.tapped && !first,
         tool: first?.tool ?? null,
+        discard: step.discard ?? [],
         samples: first?.samples ?? [],
       };
     },
@@ -44,6 +47,12 @@ export function installTestHook(app: App): void {
     hintActive: (): boolean => level()?.game.hintActive ?? false,
     game: () => level()?.game ?? null,
     // GameController.setTool ignores tools the level does not offer.
+    scrap: async (pieceId: string): Promise<void> => {
+      const game = level()?.game;
+      if (!game) return;
+      game.selectForTest(pieceId);
+      await game.scrapActive();
+    },
     setTool: (tool: string): void => level()?.game.setTool(tool as ToolId),
     localToClient: (pieceId: string, p: Vec2): { x: number; y: number } | null =>
       level()?.game.localToClient(pieceId, p) ?? null,

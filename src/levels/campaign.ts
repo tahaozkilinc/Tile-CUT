@@ -4,7 +4,12 @@ import type { Archetype, Mechanic, RoomKind, Tiling, ToolId } from './types';
 import { TOOL_ORDER } from './types';
 
 export const LEVELS_PER_HOUSE = 6;
-export const HOUSE_COUNT = 25;
+export const HOUSE_COUNT = 28;
+/** The original campaign; houses after it are the master houses, harder than the curve's end. */
+const CORE_LENGTH = 150;
+const MASTER_FROM_HOUSE = 25;
+/** Master houses: one spare cut per slab and no spare slab. */
+const SLACK_MASTER = 1;
 export const CAMPAIGN_LENGTH = LEVELS_PER_HOUSE * HOUSE_COUNT;
 /** Every fifth level is a short, easy breather after a run of harder ones. */
 const BREATHER_PERIOD = 5;
@@ -196,6 +201,18 @@ export const HOUSES: readonly HousePlan[] = [
     rooms: ['livingRoom', 'bathroom', 'kitchen', 'balcony', 'courtyard', 'garden'],
     archetypes: ['columns', 'pipes', 'pool', 'beams', 'hamam', 'courtyard', 'lshape', 'slanted'],
   },
+  {
+    rooms: ['hamam', 'bathroom', 'kitchen', 'hamam', 'hallway', 'hamam'],
+    archetypes: ['hamam', 'columns', 'beams', 'slanted', 'pipes', 'lshape'],
+  },
+  {
+    rooms: ['courtyard', 'livingRoom', 'shop', 'poolside', 'cafe', 'courtyard'],
+    archetypes: ['courtyard', 'pipes', 'columns', 'pool', 'beams', 'slanted'],
+  },
+  {
+    rooms: ['livingRoom', 'bathroom', 'poolside', 'kitchen', 'hamam', 'garden'],
+    archetypes: ['columns', 'pipes', 'pool', 'beams', 'hamam', 'courtyard', 'lshape', 'slanted'],
+  },
 ];
 
 /** The tool an archetype is built to exercise once that tool is available. */
@@ -258,7 +275,7 @@ function tilingsBefore(levelIndex: number): { tiling: Tiling; at: number }[] {
 
 /** Highest difficulty score a level should reach, following the campaign's smooth curve. */
 export function difficultyCap(index: number, breather: boolean, intro: boolean): number {
-  const progress = index / (CAMPAIGN_LENGTH - 1);
+  const progress = index / (CORE_LENGTH - 1);
   const target = DIFFICULTY_START + DIFFICULTY_RISE * progress ** DIFFICULTY_CURVE;
   const share = breather ? BREATHER_DIFFICULTY_SHARE : intro ? INTRO_DIFFICULTY_SHARE : 1;
   return Math.round(target * share * 10) / 10;
@@ -371,15 +388,25 @@ export function campaignParams(index: number): LevelParams {
   }
 
   const cutLimited = mechanics.includes('cutLimit');
+  const master = houseIndex >= MASTER_FROM_HOUSE;
+  if (master && !breather && !introduces && !mechanics.includes('cutLimit')) mechanics.push('cutLimit');
   const cutSlack = breather
     ? SLACK_BREATHER
-    : cutLimited
-      ? SLACK_LIMITED
-      : tier < EARLY_HOUSES
-        ? SLACK_EARLY
-        : SLACK_DEFAULT;
+    : master
+      ? SLACK_MASTER
+      : cutLimited
+        ? SLACK_LIMITED
+        : tier < EARLY_HOUSES
+          ? SLACK_EARLY
+          : SLACK_DEFAULT;
   const spareSlabs =
-    breather || tier < GENEROUS_HOUSES || introduces ? 1 : rng.chance(SPARE_SLAB_CHANCE) ? 1 : 0;
+    master && !breather
+      ? 0
+      : breather || tier < GENEROUS_HOUSES || introduces
+        ? 1
+        : rng.chance(SPARE_SLAB_CHANCE)
+          ? 1
+          : 0;
   const longSlabChance = Math.min(
     LONG_SLAB_CHANCE_MAX,
     LONG_SLAB_CHANCE_BASE + tier * LONG_SLAB_CHANCE_PER_HOUSE,

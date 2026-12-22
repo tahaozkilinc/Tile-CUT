@@ -76,6 +76,7 @@ export const en: Messages = {
   'oom.restart': 'Start over',
 
   'hint.thinking': 'The master is thinking...',
+  'hint.discard': 'The bench is full: throw this piece in the bin to bring the next slab.',
   'hint.none': 'No suggestion right now, pick a piece and try',
   'hint.left': '{n} hints',
   'hint.more': 'Hint (ad)',
