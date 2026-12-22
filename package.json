@@ -1,7 +1,7 @@
 {
   "name": "fayans-ustasi",
   "private": true,
-  "version": "1.3.7",
+  "version": "1.3.8",
   "description": "Fayans Ustasi - tek parmakla oynanan, cevrimdisi calisan fayans kesme ve dosseme oyunu.",
   "type": "module",
   "scripts": {
