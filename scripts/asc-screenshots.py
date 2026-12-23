@@ -159,23 +159,32 @@ def ensure_turkish(app_id: str, version_id: str, locs: list[dict]) -> None:
                 },
                 fatal=False,
             )
-    created = call(
-        "POST",
-        "/appStoreVersionLocalizations",
-        {
-            "data": {
-                "type": "appStoreVersionLocalizations",
-                "attributes": {
-                    "locale": "tr",
-                    "description": TR_TEXT["description"],
-                    "keywords": TR_TEXT["keywords"],
-                    "promotionalText": TR_TEXT["promotionalText"],
-                },
-                "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": version_id}}},
-            }
-        },
-    )
-    locs.append(created["data"])
+    # Adding the Turkish app info can add the Turkish version localization along with it.
+    fresh = call("GET", f"/appStoreVersions/{version_id}/appStoreVersionLocalizations")["data"]
+    tr = next((l for l in fresh if l["attributes"]["locale"].startswith("tr")), None)
+    text = {k: TR_TEXT[k] for k in ("description", "keywords", "promotionalText")}
+    if tr:
+        empty = {k: v for k, v in text.items() if not tr["attributes"].get(k)}
+        if empty:
+            call(
+                "PATCH",
+                f"/appStoreVersionLocalizations/{tr['id']}",
+                {"data": {"type": "appStoreVersionLocalizations", "id": tr["id"], "attributes": empty}},
+            )
+        locs.append(tr)
+    else:
+        created = call(
+            "POST",
+            "/appStoreVersionLocalizations",
+            {
+                "data": {
+                    "type": "appStoreVersionLocalizations",
+                    "attributes": {"locale": "tr", **text},
+                    "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": version_id}}},
+                }
+            },
+        )
+        locs.append(created["data"])
     print("Added the Turkish (tr) localization with the Turkish store text.")
 
 
