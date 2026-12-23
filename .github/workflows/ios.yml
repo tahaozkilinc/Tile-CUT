@@ -29,7 +29,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # Intel macOS: the arm64 pool has been refusing jobs for lack of capacity.
+    runs-on: macos-15-intel
     timeout-minutes: 60
     defaults:
       run:
