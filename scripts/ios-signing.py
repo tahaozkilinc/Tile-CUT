@@ -71,6 +71,21 @@ def setup() -> None:
     ids = [b["id"] for b in found if b["attributes"]["identifier"] == bundle]
     if not ids:
         sys.exit(f"Bundle id {bundle} is not registered in the developer account.")
+    # The app declares Game Center (App.entitlements), so the App ID and profile must carry it.
+    caps = call("GET", f"/bundleIds/{ids[0]}/bundleIdCapabilities")["data"]
+    if not any(c["attributes"].get("capabilityType") == "GAME_CENTER" for c in caps):
+        call(
+            "POST",
+            "/bundleIdCapabilities",
+            {
+                "data": {
+                    "type": "bundleIdCapabilities",
+                    "attributes": {"capabilityType": "GAME_CENTER"},
+                    "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": ids[0]}}},
+                }
+            },
+        )
+        print("Enabled Game Center on the App ID.")
 
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     csr = (
