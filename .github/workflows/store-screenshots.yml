@@ -4,6 +4,10 @@ name: App Store screenshots
 
 on:
   workflow_dispatch:
+  # After every iOS build: wait for App Store Connect to process it, then attach it.
+  workflow_run:
+    workflows: ['iOS build']
+    types: [completed]
   push:
     paths:
       - 'store/screenshots/**'
@@ -14,18 +18,25 @@ on:
 jobs:
   upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Upload screenshots and store details
         env:
+          PRIVACY_URL: https://sqfrtcdzylhpplzboamh.supabase.co/functions/v1/tilecut/privacy
+          SUPPORT_URL: https://sqfrtcdzylhpplzboamh.supabase.co/functions/v1/tilecut/support
+          WAIT_BUILD: ${{ github.event_name == 'workflow_run' && '1' || '' }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
+          curl -fsS "$PRIVACY_URL" | head -3
+          curl -fsS "$SUPPORT_URL" | head -3
           python3 -m pip install --quiet pyjwt cryptography
           mkdir -p "$RUNNER_TEMP/asc"
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey.p8"
           chmod 600 "$RUNNER_TEMP/asc/AuthKey.p8"
-          ASC_KEY_PATH="$RUNNER_TEMP/asc/AuthKey.p8" python3 scripts/asc-screenshots.py
+          if [ "${{ github.event_name }}" != workflow_run ]; then
+            ASC_KEY_PATH="$RUNNER_TEMP/asc/AuthKey.p8" python3 scripts/asc-screenshots.py
+          fi
           ASC_KEY_PATH="$RUNNER_TEMP/asc/AuthKey.p8" python3 scripts/asc-metadata.py

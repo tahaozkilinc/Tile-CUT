@@ -12,6 +12,7 @@ Never overwrites a filled-in text. Needs ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P
 import importlib.util
 import os
 import sys
+import time
 
 spec = importlib.util.spec_from_file_location("shots", os.path.join(os.path.dirname(__file__), "asc-screenshots.py"))
 shots = importlib.util.module_from_spec(spec)
@@ -79,6 +80,16 @@ def main() -> None:
                 print(f"{n['attributes']['locale']}: privacy policy URL set")
             else:
                 problems.append(f"privacy policy URL ({n['attributes']['locale']})")
+
+    if os.environ.get("WAIT_BUILD"):
+        # Right after an upload the newest build is still processing; wait for it (up to 45 min).
+        for _ in range(90):
+            last = call("GET", f"/builds?filter[app]={app_id}&sort=-uploadedDate&limit=1")["data"]
+            state = last[0]["attributes"]["processingState"] if last else "NONE"
+            if state != "PROCESSING":
+                print(f"Newest build {last[0]['attributes']['version'] if last else '-'}: {state}")
+                break
+            time.sleep(30)
 
     versions = call("GET", f"/apps/{app_id}/appStoreVersions?filter[platform]=IOS&limit=20")["data"]
     version = next(v for v in versions if v["attributes"]["appStoreState"] in EDITABLE)
