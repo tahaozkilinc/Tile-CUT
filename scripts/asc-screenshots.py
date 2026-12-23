@@ -197,7 +197,16 @@ def main() -> None:
     editable = [v for v in versions if v["attributes"]["appStoreState"] in EDITABLE]
     if not editable:
         states = ", ".join(f"{v['attributes']['versionString']}={v['attributes']['appStoreState']}" for v in versions)
-        sys.exit(f"No editable App Store version (found: {states}).")
+        # Already sent for review: report which build went with it and stop without changing anything.
+        for v in versions[:1]:
+            build = call("GET", f"/appStoreVersions/{v['id']}/build")["data"]
+            num = build["attributes"]["version"] if build else "none"
+            print(f"Version {v['attributes']['versionString']} is {v['attributes']['appStoreState']}, build {num}.")
+        latest = call("GET", f"/builds?filter[app]={apps[0]['id']}&sort=-uploadedDate&limit=1")["data"]
+        if latest:
+            print(f"Newest uploaded build: {latest[0]['attributes']['version']} ({latest[0]['attributes']['processingState']})")
+        print(f"No editable App Store version (found: {states}); nothing to change.")
+        sys.exit(0)
     version = editable[0]
     print(f"Version {version['attributes']['versionString']} ({version['attributes']['appStoreState']})")
     locs = call("GET", f"/appStoreVersions/{version['id']}/appStoreVersionLocalizations")["data"]

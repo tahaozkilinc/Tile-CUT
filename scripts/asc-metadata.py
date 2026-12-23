@@ -49,6 +49,11 @@ def patch(kind: str, id_: str, attributes: dict | None = None, relationships: di
 
 
 def main() -> None:
+    versions0 = call("GET", f"/apps?filter[bundleId]={BUNDLE_ID}")["data"]
+    vs = call("GET", f"/apps/{versions0[0]['id']}/appStoreVersions?filter[platform]=IOS&limit=20")["data"]
+    if not any(v["attributes"]["appStoreState"] in EDITABLE for v in vs):
+        print("No editable version: nothing to fill in.")
+        return
     app = call("GET", f"/apps?filter[bundleId]={BUNDLE_ID}")["data"][0]
     app_id = app["id"]
     if patch("apps", app_id, {"contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT"}):
