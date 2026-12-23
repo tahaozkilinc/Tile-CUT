@@ -46,6 +46,10 @@ const TAP_MAX_MS = 900;
  * otherwise become a full cut in a random direction, since lines extend across the whole slab.
  */
 const MIN_CUT_PX = 24;
+/** Lifting within this distance of the start dot calls a cut off (a fingertip is wide). */
+const CANCEL_PX = 44;
+/** Pulling the finger back below this share of the farthest point reached also calls it off. */
+const CANCEL_RETRACT_SHARE = 0.55;
 /** ...or travel this far in all (CSS px): a small closed loop around a pipe stays close to its start. */
 const MIN_CUT_TRAVEL_PX = 40;
 /**
@@ -565,8 +569,10 @@ export class GameController {
     this.lastCut = null;
     // Finger brought back to the dot: no cut. (A closed loop also ends near its start, so only
     // straight cuts are called off this way.)
-    const endGap = Math.hypot(e.clientX - s.startX, e.clientY - s.startY);
-    if (endGap < MIN_CUT_PX && (!seen || seen.cut.kind === 'straight')) return;
+    if (this.isRetracted(s, e.clientX, e.clientY, seen)) {
+      this.ctx.haptics.play('select');
+      return;
+    }
     void this.commitCut(s.samples, seen);
   }
 
@@ -769,6 +775,22 @@ export class GameController {
    * A straight cut runs through the start dot and where the finger is now, nothing else: pulling
    * the finger back shortens or turns the line instead of keeping the farthest point reached.
    */
+  /**
+   * True when the player brought the finger back toward the start dot: the cut is called off.
+   * Straight tools (glass cutter, wet saw) always cancel this way; a closed loop drawn with the
+   * laser or grinder also ends near its start, so those keep their curved cut.
+   */
+  private isRetracted(s: Stroke, x: number, y: number, seen: CutPreview | null): boolean {
+    if (this.tool === 'laser' || this.tool === 'grinder') {
+      // A loop or arc ends near where it began: only a straight line drawn and pulled back cancels.
+      const id = this.activeId;
+      const rough = seen?.cut ?? (id ? this.session.interpret(id, this.tool, s.samples) : null);
+      if (rough && rough.kind !== 'straight') return false;
+    }
+    const endGap = Math.hypot(x - s.startX, y - s.startY);
+    return endGap < CANCEL_PX || endGap < s.reach * CANCEL_RETRACT_SHARE;
+  }
+
   private interpretStroke(id: string, samples: readonly Vec2[]): InterpretedCut | null {
     const rough = this.session.interpret(id, this.tool, samples);
     if (!rough || rough.kind !== 'straight' || samples.length < 2) return rough;
@@ -791,7 +813,8 @@ export class GameController {
     const last = s.samples[s.samples.length - 1];
     const drawn = (rough: { kind: string } | null): readonly Vec2[] =>
       rough && rough.kind !== 'straight' ? s.samples : [first, last];
-    const rough = longEnough(s) ? this.interpretStroke(id, s.samples) : null;
+    const back = longEnough(s) && this.isRetracted(s, s.lastX, s.lastY, this.lastCut);
+    const rough = longEnough(s) && !back ? this.interpretStroke(id, s.samples) : null;
     if (!rough) {
       this.cutLine.show(mesh, drawn(null), mesh.height, mesh.scale.x, 'idle');
       this.restoreHighlight();
