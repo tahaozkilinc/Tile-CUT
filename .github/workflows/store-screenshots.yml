@@ -1,0 +1,29 @@
+# Uploads store/screenshots (Turkish and English) to the editable App Store version.
+# Runs when the screenshots or the upload script change, or by hand.
+name: App Store screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'store/screenshots/**'
+      - 'scripts/asc-screenshots.py'
+      - '.github/workflows/store-screenshots.yml'
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload screenshots
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          python3 -m pip install --quiet pyjwt cryptography
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey.p8"
+          chmod 600 "$RUNNER_TEMP/asc/AuthKey.p8"
+          ASC_KEY_PATH="$RUNNER_TEMP/asc/AuthKey.p8" python3 scripts/asc-screenshots.py
