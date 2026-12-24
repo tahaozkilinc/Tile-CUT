@@ -1,0 +1,15 @@
+1. Screen recording: the developer records the app on a physical iPhone (latest iOS, starting from app launch) and attaches the video to the reply in App Store Connect.
+
+2. Purpose and audience: Tile Cut is a casual, offline puzzle game for all ages (4+). The player is a tiler: in each level they measure the gaps in a room's floor, cut a tile with one finger and fit the piece into the gap. It offers short, relaxing levels that train spatial reasoning. 168 levels, 45 tile designs.
+
+3. How to use: No login, account or setup is needed. Launch the app and tap Play. Drag a finger across the tile on the cutting board to cut it; the line turns green when the piece will fit, and the piece drops into the gap. Bring the finger back to the start dot to cancel a cut. The yellow bulb shows a hint. Other screens: My Home (decorate your own house), Workshop, Collection, Leaderboard, Settings.
+
+4. External services: Google AdMob (optional rewarded video ads that the player chooses to watch for extra cuts, a spare tile or a hint; nothing is locked behind ads). Supabase (optional leaderboard: anonymous sign-in, stores only a chosen nickname and star count; nicknames pass a profanity filter; the player can delete this data in Profile > Delete my data). The game itself runs fully offline.
+
+5. Regional differences: none. The app works the same in all regions; it is available in English and Turkish.
+
+6. Regulated industry or third-party material: not applicable. All art, tile designs, sounds and characters were made for this game.
+
+7. In-App Purchase: none. The app has no in-app purchases and no paid content.
+
+Account: the app has no account registration or login. The optional leaderboard uses an anonymous session; deletion: Profile > Delete my data.
