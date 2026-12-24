@@ -7,8 +7,8 @@ import { boundsOf } from '../../../src/geometry/bounds';
 const levels = (data as { levels: unknown[] }).levels.map(deserializeLevel);
 
 describe('shipped campaign', () => {
-  it('contains 168 ordered levels', () => {
-    expect(levels).toHaveLength(168);
+  it('contains 210 ordered levels', () => {
+    expect(levels).toHaveLength(210);
     levels.forEach((l, i) => expect(l.index).toBe(i));
   });
 

@@ -57,7 +57,29 @@ export function pointInRing(point: Vec2, ring: Ring): boolean {
   return winding !== 0;
 }
 
-/** Removes repeated vertices and vertices lying on a straight line between their neighbours. */
+/** Cosine above which the two edges at a vertex double back on each other (under about 1.8 degrees). */
+const SPIKE_COS = 0.9995;
+/** Widest a doubled-back sliver may be and still count as a cutting artifact. */
+const SPIKE_WIDTH = 2e-3;
+
+/**
+ * A zero-width needle: the outline runs out to `cur` and straight back along nearly the same line.
+ * A hand-drawn laser loop that touches the tile's edge can leave one; it has no area but sticks
+ * out past the gap, so a piece that fits perfectly was refused as "overhanging".
+ */
+function isSpike(prev: Vec2, cur: Vec2, after: Vec2): boolean {
+  const u = sub(prev, cur);
+  const v = sub(after, cur);
+  const lu = Math.hypot(u.x, u.y);
+  const lv = Math.hypot(v.x, v.y);
+  if (lu === 0 || lv === 0) return true;
+  if ((u.x * v.x + u.y * v.y) / (lu * lv) < SPIKE_COS) return false;
+  // Width of the needle: how far the shorter edge's end lies from the longer edge's line.
+  const [long, short, ll] = lu >= lv ? [u, v, lu] : [v, u, lv];
+  return Math.abs(cross(long, short)) / ll <= SPIKE_WIDTH;
+}
+
+/** Removes repeated vertices, vertices lying on a straight line between their neighbours, and needles. */
 export function cleanRing(ring: Ring, tolerance = POINT_EPSILON): Ring {
   const deduped: Vec2[] = [];
   for (const p of ring) {
@@ -78,7 +100,7 @@ export function cleanRing(ring: Ring, tolerance = POINT_EPSILON): Ring {
       const after = points[(i + 1) % n];
       const span = distance(prev, after);
       const deviation = span > 0 ? Math.abs(cross(sub(cur, prev), sub(after, prev))) / span : 0;
-      if (deviation <= tolerance) {
+      if (deviation <= tolerance || isSpike(prev, cur, after)) {
         changed = true;
         continue;
       }

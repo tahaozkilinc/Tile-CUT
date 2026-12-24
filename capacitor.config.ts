@@ -14,6 +14,11 @@ const config: CapacitorConfig = {
       // index.html uses viewport-fit=cover; saying so up front stops a layout jump at start-up.
       initialViewportFitValueHint: 'cover',
     },
+    LocalNotifications: {
+      // Android: the energy reminder uses the white tile icon tinted in the game's cobalt.
+      smallIcon: 'ic_stat_tile',
+      iconColor: '#2b5fb8',
+    },
   },
 };
 

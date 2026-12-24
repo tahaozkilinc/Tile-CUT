@@ -1,3 +1,4 @@
+import type { NotificationService } from '../services/notifications';
 import type { AudioEngine } from '../audio/AudioEngine';
 import type { RoomKind } from '../levels/types';
 import type { SaveManager } from '../meta/save';
@@ -17,6 +18,7 @@ export interface AppServices {
   readonly ads: AdService;
   readonly purchases: PurchaseService;
   readonly leaderboard: LeaderboardService;
+  readonly notifications: NotificationService;
   /** Sends the player's latest totals to the leaderboard (no-op offline or without a name). */
   syncLeaderboard(): void;
   readonly save: SaveManager;

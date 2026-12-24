@@ -1,6 +1,8 @@
 import type { LocalePreference } from '../i18n';
 import type { ToolId } from '../levels/types';
 import type { KeyValueStore } from '../services/storage';
+import type { EnergyState } from './energy';
+import { MAX_ENERGY, defaultEnergy } from './energy';
 import type { PatternId } from './patterns';
 import { DEFAULT_PATTERN, isPatternId } from './patterns';
 
@@ -68,6 +70,9 @@ export interface SaveData {
   /** Tools whose unlock ceremony has been shown. */
   toolsCelebrated: ToolId[];
   hints: number;
+  energy: EnergyState;
+  /** True once the player was asked about notifications. */
+  notifyAsked: boolean;
   patterns: PatternId[];
   /** The player's own little house: room key -> pattern. */
   home: Record<string, PatternId>;
@@ -102,6 +107,8 @@ export function defaultSave(now = Date.now()): SaveData {
     seenIntros: [],
     toolsCelebrated: ['glassCutter'],
     hints: 3,
+    energy: defaultEnergy(now),
+    notifyAsked: false,
     patterns: [DEFAULT_PATTERN, 'cobalt'],
     home: {},
     daily: { lastClaim: null, day: 0 },
@@ -193,6 +200,10 @@ export function normalize(raw: unknown, now = Date.now()): SaveData {
       ]),
     ],
     hints: int(raw.hints, base.hints, 0, 999),
+    energy: isRecord(raw.energy)
+      ? { value: int(raw.energy.value, MAX_ENERGY, 0, MAX_ENERGY), since: int(raw.energy.since, now) }
+      : defaultEnergy(now),
+    notifyAsked: bool(raw.notifyAsked, false),
     patterns: [...new Set([...base.patterns, ...patterns])],
     home,
     daily: {

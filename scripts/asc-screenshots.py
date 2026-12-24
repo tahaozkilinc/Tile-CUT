@@ -28,11 +28,11 @@ EDITABLE = {"PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADAT
 TR_TEXT = {
     "name": "Tile Cut: Fayans Ustası",
     "subtitle": "Kes, yerleştir, odayı bitir",
-    "promotionalText": "45 farklı fayans deseni ve 168 bölüm! Tek parmakla kes, boşluğa tam oturt, "
+    "promotionalText": "45 farklı fayans deseni ve 210 bölüm! Tek parmakla kes, boşluğa tam oturt, "
     "müşterinin odasını bitir.",
     "description": "Usta bir fayansçı ol! Müşteriler odalarını sana emanet ediyor: her bölümde "
     "zemindeki boşlukları ölç, fayansı tek parmakla kes ve parçayı tam yerine oturt.\n\n"
-    "- 168 bölüm, 28 farklı ev: mutfak, banyo, hamam, avlu, teras ve daha fazlası\n"
+    "- 210 bölüm, 35 farklı ev: mutfak, banyo, hamam, avlu, teras ve daha fazlası\n"
     "- Ustalar için zor bölümler: her kesim sayılı\n"
     "- 45 fayans deseni: İznik, Fas, Portekiz, Japon, Meksika ve dünyanın dört bir yanından motifler\n"
     "- Kare, çapraz, sekizgen ve yuvarlak döşemeler\n"

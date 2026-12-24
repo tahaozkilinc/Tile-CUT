@@ -230,6 +230,59 @@ const tr: StoryCopy = {
       lines: ['Göz ölçüsü yetmez.', 'Sınav başladı!'],
       thanks: 'Tebrikler, artık sen de ustalar ustasısın!',
     },
+    {
+      title: "Karaköy'de lokanta mutfağı",
+      customer: 'Şef Murat',
+      story:
+        'Yirmi yıllık lokantamın mutfağı yenileniyor. Tezgah altı, boru, kolon... her köşe dar, her kesim hesaplı olmalı.',
+      lines: ['Servis saati yaklaşıyor!', 'Bıçak gibi kes usta.'],
+      thanks: 'Mutfak öyle temiz ki yemekler daha lezzetli oldu! Akşam yemeği benden.',
+    },
+    {
+      title: "Seul'den gelen kafe",
+      customer: 'Min-ji',
+      story: "Seul'de kafem vardı, şimdi İstanbul'da açıyorum. Zemin hem modern hem sıcak olmalı.",
+      lines: ['Bir latte ister misin?', 'Simetri çok önemli!'],
+      thanks: 'Müşteriler önce zemini fotoğraflıyor. Kamsahamnida, usta!',
+    },
+    {
+      title: "Çeşme'de butik otel",
+      customer: 'Elif Hanım',
+      story:
+        'Otelin havuz başı ve terasları sezona yetişmeli. Misafirler yalınayak yürüyecek, tek bir kenar sivri kalmasın.',
+      lines: ['Sezon kapıda!', 'Havuzun kenarına dikkat.'],
+      thanks: 'Bu yaz bütün odalar dolu, herkes zemini konuşuyor!',
+    },
+    {
+      title: "Bursa'da asırlık kaplıca",
+      customer: 'Rasim Ağa',
+      story: 'Dedemden kalma kaplıcanın kurnaları, boruları, kubbeleri... Her parça taşın ruhuna uymalı.',
+      lines: ['Buhar gözünü yanıltmasın.', 'Sabır ustalığın yarısıdır.'],
+      thanks: 'Dedem görse gururlanırdı. Çayın ve lokumun benden, usta!',
+    },
+    {
+      title: 'Marakeş esintili mağaza',
+      customer: 'Youssef',
+      story:
+        "Fas'tan getirdiğim halılar ve lambalar için bir mağaza açıyorum. Zemin onlar kadar göz alıcı olmalı.",
+      lines: ['Renkler dans etsin!', 'Her köşe bir sanat eseri.'],
+      thanks: 'Mağazam Marakeş çarşısı gibi oldu. Şükran, usta!',
+    },
+    {
+      title: "Mardin'de taş avlu",
+      customer: 'Leyla',
+      story: "Mardin'deki taş evimizin avlusunda çeşme, kolonlar ve kemerler var. Zemin taşla bir olmalı.",
+      lines: ['Taşın rengi her şeydir.', 'Akşam güneşi vurunca bak!'],
+      thanks: 'Avlumuz eskisinden de güzel oldu. Mırra tatlısı senden kaçmaz!',
+    },
+    {
+      title: 'Büyük ustalık sınavı',
+      customer: 'Usta Başı Kemal',
+      story:
+        'Bütün loncanın önünde son sınav: her oda farklı, her kesim sayılı. Geçersen adın ustalar duvarına yazılır.',
+      lines: ['Bütün lonca seni izliyor.', 'Son kesim en zorudur.'],
+      thanks: 'Adın artık ustalar duvarında. Sen gerçek bir büyük ustasın!',
+    },
   ],
   reactions: {
     3: [
@@ -455,6 +508,62 @@ const en: StoryCopy = {
         'I teach at the tile school. This house is your final exam: every room is hard, every cut is counted.',
       lines: ['Eyeballing is not enough.', 'The exam has begun!'],
       thanks: 'Congratulations, you are now a master of masters!',
+    },
+    {
+      title: 'Restaurant kitchen in Karaköy',
+      customer: 'Chef Murat',
+      story:
+        'My twenty-year-old restaurant is getting a new kitchen. Counters, pipes, columns... every corner is tight, every cut must be planned.',
+      lines: ['Dinner service is coming!', 'Cut sharp, master.'],
+      thanks: 'The kitchen is so clean the food tastes better! Dinner is on me.',
+    },
+    {
+      title: 'A café from Seoul',
+      customer: 'Min-ji',
+      story:
+        'I had a café in Seoul and now I am opening one in Istanbul. The floor must feel modern and warm.',
+      lines: ['Would you like a latte?', 'Symmetry matters!'],
+      thanks: 'Customers photograph the floor first. Kamsahamnida, master!',
+    },
+    {
+      title: 'Boutique hotel in Çeşme',
+      customer: 'Ms Elif',
+      story:
+        "The hotel's poolside and terraces must be ready for the season. Guests walk barefoot, so no sharp edge may remain.",
+      lines: ['The season is here!', 'Mind the pool edge.'],
+      thanks: 'Every room is booked this summer and everyone talks about the floor!',
+    },
+    {
+      title: 'Century-old thermal bath in Bursa',
+      customer: 'Rasim Agha',
+      story:
+        "The basins, pipes and domes of my grandfather's bath... every piece must suit the soul of the stone.",
+      lines: ["Don't let the steam fool you.", 'Patience is half of mastery.'],
+      thanks: 'My grandfather would be proud. Tea and Turkish delight are on me!',
+    },
+    {
+      title: 'Marrakesh-style shop',
+      customer: 'Youssef',
+      story:
+        'I am opening a shop for the rugs and lamps I bring from Morocco. The floor must be as striking as they are.',
+      lines: ['Let the colours dance!', 'Every corner is a work of art.'],
+      thanks: 'My shop looks like a Marrakesh bazaar. Shukran, master!',
+    },
+    {
+      title: 'Stone courtyard in Mardin',
+      customer: 'Leyla',
+      story:
+        'The courtyard of our stone house in Mardin has a fountain, columns and arches. The floor must become one with the stone.',
+      lines: ['The colour of the stone is everything.', 'Look when the evening sun hits!'],
+      thanks: 'Our courtyard is lovelier than ever. You will not leave without dessert!',
+    },
+    {
+      title: "The grand master's trial",
+      customer: 'Guild Master Kemal',
+      story:
+        "The final trial before the whole guild: every room is different, every cut is counted. Pass it and your name goes on the masters' wall.",
+      lines: ['The whole guild is watching.', 'The last cut is the hardest.'],
+      thanks: "Your name is on the masters' wall now. You are a true grand master!",
     },
   ],
   reactions: {

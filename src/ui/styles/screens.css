@@ -1026,3 +1026,68 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* ---- Energy ------------------------------------------------------------------------------------- */
+
+.energy-chip {
+  gap: 4px;
+  padding-right: 10px;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--w-heavy);
+  cursor: pointer;
+}
+
+.energy-chip__icon {
+  font-size: 24px;
+  color: var(--c-gold);
+}
+
+.energy-chip {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  column-gap: 4px;
+  row-gap: 0;
+  line-height: 1;
+}
+
+.energy-chip__icon {
+  grid-row: span 2;
+}
+
+.energy-chip__timer {
+  font-size: 11px;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+.energy-chip__timer:empty {
+  display: none;
+}
+
+.energy-bar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+  font-size: 30px;
+}
+
+.energy-bar__cell {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(20, 24, 40, 0.12);
+  color: rgba(20, 24, 40, 0.25);
+}
+
+.energy-bar__cell.is-on {
+  color: var(--c-gold);
+}
+
+.energy-panel__next {
+  text-align: center;
+  font-weight: var(--w-heavy);
+  font-variant-numeric: tabular-nums;
+}

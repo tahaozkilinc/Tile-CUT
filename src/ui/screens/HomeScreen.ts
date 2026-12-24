@@ -7,8 +7,10 @@ import { customerOf } from '../../meta/customers';
 import { dailyStatus } from '../../meta/daily';
 import { claimableQuests, refreshQuestBoards } from '../../meta/quests';
 import { workshopOpen } from '../../meta/workshop';
-import { button, icon, openPanel, setBadge } from '../components';
+import { viewEnergy } from '../../meta/energy';
+import { button, icon, openPanel, setBadge, toast } from '../components';
 import { h } from '../dom';
+import { energyChip, openEnergyPanel } from '../panels/energy';
 import { openDaily, openQuests, openWorkshopIntro } from '../panels/meta';
 import { openLeaderboard, openProfile } from '../panels/profile';
 import { openSettings } from '../panels/settings';
@@ -36,6 +38,7 @@ export class HomeScreen implements Screen {
   private readonly dailyBtn: HTMLButtonElement;
   private readonly questBtn: HTMLButtonElement;
   private readonly unsubscribe: () => void;
+  private readonly energy: { el: HTMLElement; dispose: () => void };
 
   constructor(private readonly app: AppServices) {
     const save = app.save.data;
@@ -131,6 +134,11 @@ export class HomeScreen implements Screen {
           onClick: () => app.nav.campaign(next),
         });
 
+    this.energy = energyChip(app, () => {
+      if (viewEnergy(app.save.data.energy, Date.now()).value === 0)
+        openEnergyPanel(app, () => app.nav.campaign(next));
+      else toast(t('energy.text'));
+    });
     this.root = h(
       'div',
       { class: 'screen screen--home' },
@@ -138,15 +146,20 @@ export class HomeScreen implements Screen {
         'header',
         { class: 'home__top' },
         profile,
+        h('div', { class: 'home__buttons' }, board, this.dailyBtn, this.questBtn, settings),
+      ),
+      h(
+        'div',
+        { class: 'home__stats' },
         h(
           'div',
           { class: 'coin-chip', attrs: { 'aria-label': t('common.coins', { n: save.coins }) } },
           icon('coin', 'coin-chip__icon'),
           this.coinText,
         ),
-        h('div', { class: 'home__buttons' }, board, this.dailyBtn, this.questBtn, settings),
+        h('h1', { class: 'logo logo--small', text: t('app.title') }),
+        this.energy.el,
       ),
-      h('h1', { class: 'logo logo--small', text: t('app.title') }),
       map,
       allDone ? h('p', { class: 'home__note', text: t('home.allDone') }) : null,
       h('footer', { class: 'home__bar' }, workshop, play, myHome),
@@ -267,6 +280,7 @@ export class HomeScreen implements Screen {
 
   dispose(): void {
     this.unsubscribe();
+    this.energy.dispose();
     this.app.view.setIdle(false);
     this.root.remove();
   }

@@ -50,4 +50,30 @@ describe('ring', () => {
     const noisy = [vec(0, 0), vec(0, 0), vec(1, 0), vec(2, 0), vec(2, 2), vec(0, 2), vec(0, 0)];
     expect(cleanRing(noisy)).toHaveLength(4);
   });
+
+  it('removes a zero-width needle left by a loop cut along an edge', () => {
+    // The tile from level 197 after a laser notch: the outline ran down the left edge to 0.578
+    // and straight back up to 0.875.
+    const needle = [
+      vec(0, 0),
+      vec(0.875, 0),
+      vec(0.875, 0.375),
+      vec(1, 0.375),
+      vec(1, 1),
+      vec(0.0004, 1),
+      vec(0.0002, 0.578),
+      vec(0.0003, 0.875),
+      vec(0.375, 0.875),
+      vec(0.375, 0.25),
+      vec(0, 0.25),
+    ];
+    const cleaned = cleanRing(needle);
+    expect(cleaned.some((p) => Math.abs(p.y - 0.578) < 1e-9)).toBe(false);
+    expect(cleaned).toHaveLength(10);
+  });
+
+  it('keeps a real sharp corner', () => {
+    const wedge = [vec(0, 0), vec(1, 0), vec(0, 0.2)];
+    expect(cleanRing(wedge)).toHaveLength(3);
+  });
 });

@@ -4,7 +4,7 @@ import type { Archetype, Mechanic, RoomKind, Tiling, ToolId } from './types';
 import { TOOL_ORDER } from './types';
 
 export const LEVELS_PER_HOUSE = 6;
-export const HOUSE_COUNT = 28;
+export const HOUSE_COUNT = 35;
 /** The original campaign; houses after it are the master houses, harder than the curve's end. */
 const CORE_LENGTH = 150;
 const MASTER_FROM_HOUSE = 25;
@@ -212,6 +212,34 @@ export const HOUSES: readonly HousePlan[] = [
   {
     rooms: ['livingRoom', 'bathroom', 'poolside', 'kitchen', 'hamam', 'garden'],
     archetypes: ['columns', 'pipes', 'pool', 'beams', 'hamam', 'courtyard', 'lshape', 'slanted'],
+  },
+  {
+    rooms: ['kitchen', 'bathroom', 'hallway', 'kitchen', 'laundry', 'kitchen'],
+    archetypes: ['lshape', 'beams', 'columns', 'slanted', 'pipes', 'rect'],
+  },
+  {
+    rooms: ['cafe', 'shop', 'cafe', 'terrace', 'kitchen', 'cafe'],
+    archetypes: ['pipes', 'slanted', 'columns', 'beams', 'lshape', 'pool'],
+  },
+  {
+    rooms: ['poolside', 'garden', 'terrace', 'poolside', 'balcony', 'poolside'],
+    archetypes: ['pool', 'slanted', 'courtyard', 'columns', 'pipes', 'beams'],
+  },
+  {
+    rooms: ['hamam', 'bathroom', 'hamam', 'hallway', 'laundry', 'hamam'],
+    archetypes: ['hamam', 'pipes', 'columns', 'beams', 'slanted', 'lshape'],
+  },
+  {
+    rooms: ['shop', 'livingRoom', 'shop', 'hallway', 'shop', 'balcony'],
+    archetypes: ['columns', 'beams', 'lshape', 'pipes', 'slanted', 'rect'],
+  },
+  {
+    rooms: ['courtyard', 'garden', 'kitchen', 'courtyard', 'terrace', 'courtyard'],
+    archetypes: ['courtyard', 'pool', 'pipes', 'columns', 'slanted', 'beams'],
+  },
+  {
+    rooms: ['livingRoom', 'kitchen', 'hamam', 'poolside', 'courtyard', 'bathroom'],
+    archetypes: ['columns', 'pipes', 'hamam', 'pool', 'courtyard', 'beams', 'slanted', 'lshape'],
   },
 ];
 

@@ -21,6 +21,8 @@ public class MainActivity extends BridgeActivity {
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
+        // The opening jingle plays with the title, before the first touch.
+        settings.setMediaPlaybackRequiresUserGesture(false);
         // No stretch or glow when a finger drags past the edge of the page.
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setVerticalScrollBarEnabled(false);

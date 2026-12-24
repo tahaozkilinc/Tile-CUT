@@ -1,6 +1,6 @@
 1. Screen recording: the developer records the app on a physical iPhone (latest iOS, starting from app launch) and attaches the video to the reply in App Store Connect.
 
-2. Purpose and audience: Tile Cut is a casual, offline puzzle game for all ages (4+). The player is a tiler: in each level they measure the gaps in a room's floor, cut a tile with one finger and fit the piece into the gap. It offers short, relaxing levels that train spatial reasoning. 168 levels, 45 tile designs.
+2. Purpose and audience: Tile Cut is a casual, offline puzzle game for all ages (4+). The player is a tiler: in each level they measure the gaps in a room's floor, cut a tile with one finger and fit the piece into the gap. It offers short, relaxing levels that train spatial reasoning. 210 levels, 45 tile designs. Campaign levels use energy (5 points, refilling over one hour); it refills for free with time, or with an optional rewarded video or in-game coins. The game sends one local notification when energy is full again; no account or server is involved.
 
 3. How to use: No login, account or setup is needed. Launch the app and tap Play. Drag a finger across the tile on the cutting board to cut it; the line turns green when the piece will fit, and the piece drops into the gap. Bring the finger back to the start dot to cancel a cut. The yellow bulb shows a hint. Other screens: My Home (decorate your own house), Workshop, Collection, Leaderboard, Settings.
 

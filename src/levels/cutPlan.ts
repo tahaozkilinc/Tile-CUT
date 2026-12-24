@@ -20,7 +20,13 @@ export type CutItem =
   | { readonly kind: 'arc'; readonly circle: Circle; readonly points: readonly Vec2[] }
   | { readonly kind: 'loop'; readonly points: readonly Vec2[]; readonly circle?: Circle };
 
-const BOUNDARY_EPSILON = 1e-6;
+/**
+ * A slot edge this close to the piece's edge counts as already cut. Player cuts land a hair off
+ * the exact line (a finger is not a ruler); without this slack the hint planner saw a 0.0003-wide
+ * sliver as one more cut and gave up on a piece that fits. Level geometry sits on a 1/8 grid, so
+ * no real edge is ever this close.
+ */
+const BOUNDARY_EPSILON = 0.01;
 const CIRCLE_EPSILON = 1e-6;
 const MAX_ARC_CHORD_FACTOR = 1.001;
 const KIND_ORDER: Record<CutItem['kind'], number> = { straight: 0, notch: 1, arc: 2, loop: 3 };

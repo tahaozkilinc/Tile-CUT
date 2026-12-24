@@ -33,6 +33,9 @@ import { openWorkshopRoom, openWorkshopSummary, questName } from '../ui/panels/m
 import { openResults } from '../ui/panels/results';
 import { portrait } from '../ui/portraits';
 import { playSplash, splashWanted } from '../ui/splash';
+import { levelCostsEnergy, MAX_ENERGY, spendEnergy, viewEnergy } from '../meta/energy';
+import { LocalNotificationService } from '../services/notifications';
+import { openEnergyPanel } from '../ui/panels/energy';
 import { MyHomeScreen } from '../ui/screens/MyHomeScreen';
 import { MockAdPresenter, MockPurchaseConfirmer } from '../ui/presenters';
 import { HomeScreen } from '../ui/screens/HomeScreen';
@@ -60,6 +63,7 @@ export class App implements AppServices {
   readonly analytics = new MockAnalytics(import.meta.env.DEV);
   readonly ads: AdService;
   readonly purchases: PurchaseService;
+  readonly notifications = new LocalNotificationService();
   readonly leaderboard: LeaderboardService = leaderboardFromEnv(import.meta.env);
   readonly view: SceneView;
   readonly ui: HTMLElement;
@@ -167,12 +171,13 @@ export class App implements AppServices {
    */
   private playIntroSound(): void {
     this.audio.unlock();
-    if (this.audio.intro()) return;
+    if (this.audio.intro(9, t('app.title').replace(/ /g, '').length)) return;
     const started = performance.now();
     const onTouch = (): void => {
       window.removeEventListener('pointerdown', onTouch, true);
       this.audio.unlock();
-      if (performance.now() - started < 3500) window.setTimeout(() => this.audio.intro(), 60);
+      if (performance.now() - started < 3500)
+        window.setTimeout(() => this.audio.intro(9, t('app.title').replace(/ /g, '').length), 60);
     };
     window.addEventListener('pointerdown', onTouch, true);
   }
@@ -210,7 +215,45 @@ export class App implements AppServices {
   async playCampaign(index: number): Promise<void> {
     const clamped = Math.max(0, Math.min(index, this.levelCount - 1, this.save.data.unlocked));
     const level = await campaignLevel(clamped);
+    this.startWithEnergy(level);
+  }
+
+  /**
+   * Campaign levels cost one energy each (the first house is free). With none left the energy
+   * panel offers to wait, watch a video or pay coins, and starts the level once a point is there.
+   */
+  private startWithEnergy(level: LevelDef): void {
+    // Automated test runs play every level back to back.
+    if (!levelCostsEnergy(level.index) || new URLSearchParams(location.search).has('autotest')) {
+      this.startLevel(level);
+      return;
+    }
+    const spent = spendEnergy(this.save.data.energy, Date.now());
+    if (!spent) {
+      if (!(this.screen instanceof HomeScreen)) this.showHome();
+      openEnergyPanel(this, () => this.startWithEnergy(level));
+      return;
+    }
+    this.save.update((d) => (d.energy = spent));
+    this.scheduleEnergyReminder(true);
     this.startLevel(level);
+  }
+
+  /** One sweet reminder when the bar is full again; asks for permission the first time. */
+  private scheduleEnergyReminder(mayAsk: boolean): void {
+    const v = viewEnergy(this.save.data.energy, Date.now());
+    if (v.value >= MAX_ENERGY) {
+      void this.notifications.cancelEnergyFull();
+      return;
+    }
+    const schedule = (): Promise<void> =>
+      this.notifications.scheduleEnergyFull(v.fullAt, t('energy.notifyTitle'), t('energy.notifyBody'));
+    if (mayAsk && !this.save.data.notifyAsked) {
+      this.save.update((d) => (d.notifyAsked = true));
+      void this.notifications.requestPermission().then(schedule);
+    } else {
+      void schedule();
+    }
   }
 
   syncLeaderboard(): void {
@@ -238,7 +281,7 @@ export class App implements AppServices {
               ? { id: `house-${house}`, title: copy.title, text: copy.story, look, name: copy.customer }
               : undefined,
           onOutcome: (outcome) => this.finishCampaignLevel(level, outcome),
-          onRestart: () => this.startLevel(level),
+          onRestart: () => this.startWithEnergy(level),
           onQuit: () => this.showHome(),
         }),
     );
@@ -312,7 +355,7 @@ export class App implements AppServices {
         ? `${t('house.done')} ${t('house.bonus', { n: HOUSE_BONUS })} ${t('house.hint', { n: HOUSE_HINT_REWARD })}`
         : undefined,
       onNext: hasNext ? () => void this.nextLevel(level.index + 1) : undefined,
-      onReplay: () => this.startLevel(level),
+      onReplay: () => this.startWithEnergy(level),
       onHome: () => this.showHome(),
       onDouble: !this.ads.available
         ? undefined
@@ -451,6 +494,8 @@ export class App implements AppServices {
     };
     const resume = (): void => {
       this.audio.resume();
+      // Back in the game: a reminder for a bar that is already full would only be noise.
+      this.scheduleEnergyReminder(false);
       this.view.start();
     };
     document.addEventListener('visibilitychange', () => (document.hidden ? pause() : resume()));

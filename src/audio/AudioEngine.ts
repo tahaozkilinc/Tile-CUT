@@ -177,14 +177,55 @@ export class AudioEngine {
   }
 
   /** The finishing shine: a quick sparkling arpeggio. */
-  /** Opening jingle: a bright rising arpeggio, a glassy "cut" swish and a warm final chord. */
-  intro(): boolean {
+  /**
+   * Opening jingle, timed to the title animation: each tile lands with a soft ceramic clack, a
+   * swish brings the name in, its letters climb a bright scale, and a warm chord with a sparkle
+   * opens with the ribbon.
+   */
+  intro(tiles = 9, letters = 8): boolean {
     const ctx = this.ready();
     if (!ctx || ctx.state !== 'running') return false;
-    [0, 4, 7, 12].forEach((s, i) => this.bell(semitone(BASE_NOTE_HZ, s), 0.16, 0.02, i * 0.12));
-    this.tone({ freq: 2400, duration: 0.18, wave: 'sawtooth', gain: 0.025, sweepTo: 900, delay: 0.5 });
-    [0, 4, 7, 12, 16].forEach((s) => this.bell(semitone(BASE_NOTE_HZ * 2, s), 0.09, 0.03, 0.72));
-    [12, 16, 19, 24].forEach((s, i) => this.bell(semitone(BASE_NOTE_HZ * 2, s), 0.05, 0.02, 0.95 + i * 0.07));
+    for (let i = 0; i < tiles; i++) {
+      const at = 0.48 + i * 0.07;
+      this.noise({
+        duration: 0.05,
+        type: 'bandpass',
+        freq: 2600 + (i % 3) * 500,
+        q: 3,
+        gain: 0.16,
+        delay: at,
+      });
+      this.tone({
+        freq: 330 + (i % 4) * 40,
+        duration: 0.08,
+        wave: 'triangle',
+        gain: 0.07,
+        sweepTo: 220,
+        delay: at,
+      });
+    }
+    this.noise({
+      duration: 0.35,
+      type: 'bandpass',
+      freq: 900,
+      q: 1.2,
+      gain: 0.1,
+      sweepTo: 4200,
+      attack: 0.2,
+      delay: 0.62,
+    });
+    for (let i = 0; i < letters; i++) {
+      this.bell(
+        semitone(BASE_NOTE_HZ, PENTATONIC[Math.min(i, PENTATONIC.length - 1)]),
+        0.07,
+        0.01,
+        0.95 + i * 0.05,
+      );
+    }
+    [0, 4, 7, 12].forEach((st) => this.bell(semitone(BASE_NOTE_HZ / 2, st), 0.11, 0.04, 1.52));
+    [12, 16, 19, 24, 28].forEach((st, i) =>
+      this.bell(semitone(BASE_NOTE_HZ * 2, st), 0.045, 0.01, 1.62 + i * 0.06),
+    );
     return true;
   }
 

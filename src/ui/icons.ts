@@ -46,6 +46,7 @@ export const ICONS = {
   laser: svg(
     '<rect x="2.5" y="8.5" width="8" height="7" rx="2" stroke="none"/><path d="M11 12h10" fill="none" stroke-width="2.4" stroke-dasharray="2.6 2"/><circle cx="21" cy="12" r="1.8" stroke="none"/>',
   ),
+  energy: svg('<path d="M13.6 2.2L4.8 13.4h6l-1.4 8.4 8.8-11.4h-6z" stroke="none"/>'),
   coin: svg(
     '<circle cx="12" cy="12" r="9.5" stroke="none"/><circle cx="12" cy="12" r="6" fill="none" stroke="#fff" stroke-width="1.8" opacity=".6"/>',
   ),

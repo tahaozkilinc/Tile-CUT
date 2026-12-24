@@ -1,6 +1,6 @@
 import type { AnalyticsService } from './analytics';
 
-export type RewardedPlacement = 'extraCuts' | 'restoreScrap' | 'hint' | 'coinMultiplier' | 'spareSlab';
+export type RewardedPlacement = 'extraCuts' | 'restoreScrap' | 'hint' | 'coinMultiplier' | 'spareSlab' | 'energy';
 export type RewardedOutcome = 'rewarded' | 'closed' | 'unavailable';
 
 /** What the game needs from an ad network; never call it during active play. */

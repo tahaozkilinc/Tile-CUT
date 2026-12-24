@@ -27,8 +27,8 @@ describe('campaign plan', () => {
     }
   });
 
-  it('has 168 levels with the right tool progression', () => {
-    expect(CAMPAIGN_LENGTH).toBe(168);
+  it('has 210 levels with the right tool progression', () => {
+    expect(CAMPAIGN_LENGTH).toBe(210);
     expect(campaignParams(0).tools).toEqual(['glassCutter']);
     expect(campaignParams(119).tools).toEqual(['glassCutter', 'wetSaw', 'grinder', 'laser']);
     const intros = Array.from({ length: CAMPAIGN_LENGTH }, (_, i) => campaignParams(i).introduces).filter(

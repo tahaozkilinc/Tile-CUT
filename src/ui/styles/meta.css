@@ -1042,3 +1042,25 @@
   font-weight: var(--w-heavy);
   text-align: center;
 }
+
+/* Coins, the name and energy share one row under the buttons. */
+.home__stats {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 2px;
+}
+
+.home__stats > .coin-chip:first-child {
+  justify-self: start;
+}
+
+.home__stats > .energy-chip {
+  justify-self: end;
+}
+
+.home__stats .logo--small {
+  margin: 0;
+  font-size: clamp(20px, 6.4vw, 30px);
+}

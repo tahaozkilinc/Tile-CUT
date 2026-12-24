@@ -16,7 +16,8 @@ import type { LevelDef, SlotDef, ToolId } from './types';
 
 const DEFAULT_MAX_NODES = 260;
 const MAX_BRANCH = 3;
-const CONTAIN_EPSILON = 1e-6;
+/** Area slack (tile = 1) for a hand-cut piece that came out a hair smaller than the slot. */
+const CONTAIN_EPSILON = 0.004;
 const STROKE_OVERSHOOT = 0.22;
 const STROKE_SAMPLES_PER_LEG = 10;
 const ARC_OVERSHOOT_RADIANS = (6 * Math.PI) / 180;

@@ -20,11 +20,11 @@ spec.loader.exec_module(shots)
 call, EDITABLE, TR_TEXT, BUNDLE_ID = shots.call, shots.EDITABLE, shots.TR_TEXT, shots.BUNDLE_ID
 
 EN_TEXT = {
-    "promotionalText": "45 tile designs and 168 levels! Cut with one finger, fit the piece perfectly and "
+    "promotionalText": "45 tile designs and 210 levels! Cut with one finger, fit the piece perfectly and "
     "finish every room.",
     "description": "Become a master tiler! Customers trust you with their rooms: in every level, measure the "
     "gaps in the floor, cut the tile with one finger and fit the piece right into place.\n\n"
-    "- 168 levels across 28 homes: kitchens, bathrooms, hammams, courtyards, terraces and more\n"
+    "- 210 levels across 35 homes: kitchens, bathrooms, hammams, courtyards, terraces and more\n"
     "- Master levels for experts: every cut counts\n"
     "- 45 tile designs inspired by traditions from around the world\n"
     "- Square, diagonal, octagon and round layouts\n"
