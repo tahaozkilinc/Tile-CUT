@@ -32,6 +32,8 @@ export interface AppServices {
 export interface CampaignInfo {
   readonly length: number;
   roomKind(index: number): RoomKind;
+  /** True for a house's hard finale (labelled "Hard"). */
+  isHard(index: number): boolean;
 }
 
 export interface Navigator {

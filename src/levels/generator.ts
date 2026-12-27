@@ -48,6 +48,10 @@ export interface LevelParams {
   readonly spareSlabs: number;
   readonly introduces: Mechanic | ToolId | Tiling | null;
   readonly breather: boolean;
+  /** The house's finale, labelled "Hard" in the game. */
+  readonly hard: boolean;
+  /** Difficulty score this level should reach at least: easier candidates are set aside. */
+  readonly minDifficulty?: number;
   /**
    * Difficulty score this level should stay under. Candidates above it are set aside while more
    * seeds are tried; if none fits, the easiest solvable one is kept.
@@ -67,11 +71,15 @@ export interface GenerationFailure {
   readonly reasons: readonly string[];
 }
 
-const MAX_ATTEMPTS = 24;
+const MAX_ATTEMPTS = 32;
 /** Seeds tried to bring a level under its difficulty cap before the easiest one is taken. */
 const DIFFICULTY_ATTEMPTS = 14;
-/** A candidate within this factor of the cap is close enough to stop searching. */
-const NEAR_CAP = 1.2;
+/** A candidate this close to its band (share of the band edge) is close enough to stop searching. */
+const NEAR_BAND = 0.08;
+/** Most slots a resized level may get. */
+const MAX_SLOT_COUNT = 10;
+/** Times a too-hard level may lose a slot. */
+const MAX_SHRINKS = 2;
 const ATTEMPT_SEED_STRIDE = 7919;
 const UNLIMITED_BUDGET = 99;
 const GLASS_SLOTS_MAX = 2;
@@ -313,6 +321,7 @@ function attempt(params: LevelParams, seed: number): GeneratedLevel {
     ...(params.tiling === 'square' ? {} : { tiling: params.tiling }),
     introduces: params.introduces,
     breather: params.breather,
+    hard: params.hard,
   };
   const firstSolve = solveLevel(provisional);
   if (!firstSolve.solved) throw new AttemptFailed('solver found no solution');
@@ -328,50 +337,67 @@ function attempt(params: LevelParams, seed: number): GeneratedLevel {
   return { level, solve: verified, attempts: 1 };
 }
 
+/** How far a score lies outside the params' band (0 inside it), relative to the band edge. */
+function bandMiss(score: number, params: LevelParams): number {
+  const hi = params.maxDifficulty;
+  const lo = params.minDifficulty;
+  if (hi !== undefined && score > hi) return (score - hi) / hi;
+  if (lo !== undefined && score < lo) return (lo - score) / lo;
+  return 0;
+}
+
 /**
- * Generates a level and proves it solvable; tries new seeds until the solver succeeds and, when the
- * params set a difficulty cap, until a candidate stays under it.
+ * Generates a level and proves it solvable; tries new seeds until the solver succeeds and the
+ * difficulty lands inside the params' band. If no seed lands in it, the closest one is kept, after
+ * another try with fewer slots (too hard) or one more slot (too easy).
  */
-export function generateLevel(params: LevelParams): GeneratedLevel | GenerationFailure {
+export function generateLevel(params: LevelParams, resizes = 0): GeneratedLevel | GenerationFailure {
   const reasons: string[] = [];
-  let easiest: GeneratedLevel | null = null;
+  let closest: GeneratedLevel | null = null;
+  let closestMiss = Infinity;
   let tries = 0;
   for (let i = 0; i < MAX_ATTEMPTS; i++) {
     const seed = (params.seed + i * ATTEMPT_SEED_STRIDE) >>> 0;
     tries = i + 1;
     try {
       const generated = attempt(params, seed);
-      const cap = params.maxDifficulty;
-      if (cap === undefined || generated.level.difficulty.score <= cap)
-        return { ...generated, attempts: tries };
-      if (!easiest || generated.level.difficulty.score < easiest.level.difficulty.score) easiest = generated;
-      reasons.push(`difficulty ${generated.level.difficulty.score} over ${cap}`);
-      // Stop early once a candidate is close to the cap; a far outlier keeps trying more seeds.
-      if (i + 1 >= DIFFICULTY_ATTEMPTS && easiest.level.difficulty.score <= cap * NEAR_CAP) break;
+      const miss = bandMiss(generated.level.difficulty.score, params);
+      if (miss === 0) return { ...generated, attempts: tries };
+      if (miss < closestMiss) {
+        closest = generated;
+        closestMiss = miss;
+      }
+      reasons.push(`difficulty ${generated.level.difficulty.score} outside the band`);
+      // Stop early once a candidate is near the band; a far outlier keeps trying more seeds.
+      if (i + 1 >= DIFFICULTY_ATTEMPTS && closestMiss <= NEAR_BAND) break;
     } catch (error: unknown) {
       if (!(error instanceof AttemptFailed) && !(error instanceof GeometryError)) throw error;
       reasons.push(error.message);
     }
   }
-  // Every seed came out far too hard for this point of the campaign: try once more with one slot
-  // fewer, and keep whichever level is easier.
-  const cap = params.maxDifficulty;
-  if (
-    easiest &&
-    cap !== undefined &&
-    easiest.level.difficulty.score > cap * NEAR_CAP &&
-    params.slotCount > 2
-  ) {
-    const smaller = generateLevel({
-      ...params,
-      slotCount: params.slotCount - 1,
-      fullSlots: Math.min(params.fullSlots, params.slotCount - 2),
-    });
-    if ('level' in smaller && smaller.level.difficulty.score < easiest.level.difficulty.score) {
-      return { ...smaller, attempts: tries + smaller.attempts };
+  const tooHard =
+    closest !== null &&
+    params.maxDifficulty !== undefined &&
+    closest.level.difficulty.score > params.maxDifficulty;
+  // A room of many-cut gaps (octagons, rounded corners) can stay too hard with one slot fewer, so
+  // it may shrink twice; a too-easy room grows once.
+  if (closest && closestMiss > NEAR_BAND && resizes < (tooHard ? MAX_SHRINKS : 1)) {
+    const slotCount = params.slotCount + (tooHard ? -1 : 1);
+    if (slotCount >= 2 && slotCount <= MAX_SLOT_COUNT) {
+      const other = generateLevel(
+        {
+          ...params,
+          slotCount,
+          fullSlots: Math.min(params.fullSlots, slotCount - 1),
+        },
+        resizes + 1,
+      );
+      if ('level' in other && bandMiss(other.level.difficulty.score, params) < closestMiss) {
+        return { ...other, attempts: tries + other.attempts };
+      }
     }
   }
-  if (easiest) return { ...easiest, attempts: tries };
+  if (closest) return { ...closest, attempts: tries };
   return { params, attempts: tries, reasons };
 }
 

@@ -8,7 +8,7 @@ import { houseOfLevel, LEVELS_PER_HOUSE } from '../levels/campaign';
 import { cleanName, playerStats } from '../meta/profile';
 import type { LeaderboardService } from '../services/leaderboard';
 import { leaderboardFromEnv } from '../services/leaderboard';
-import { campaignLevel, campaignRoomKinds, campaignSize } from '../levels/catalog';
+import { campaignHardLevels, campaignLevel, campaignRoomKinds, campaignSize } from '../levels/catalog';
 import type { LevelDef, RoomKind } from '../levels/types';
 import { houseCopy, reactionLine } from '../i18n/stories';
 import { homePattern, myHomeOpen } from '../meta/collection';
@@ -72,6 +72,7 @@ export class App implements AppServices {
   private screen: Screen | null = null;
   private levelCount = 0;
   private roomKinds: RoomKind[] = [];
+  private hardLevels: boolean[] = [];
   readonly campaign: CampaignInfo;
   private saveManager: SaveManager | null = null;
 
@@ -137,6 +138,7 @@ export class App implements AppServices {
         return levelCount();
       },
       roomKind: (index) => this.roomKinds[index] ?? 'bathroom',
+      isHard: (index) => this.hardLevels[index] === true,
     };
   }
 
@@ -151,6 +153,7 @@ export class App implements AppServices {
     this.saveManager = await SaveManager.load(createStore());
     this.levelCount = await campaignSize();
     this.roomKinds = await campaignRoomKinds();
+    this.hardLevels = await campaignHardLevels();
     this.save.update((d) => refreshQuestBoards(d, new Date(), workshopOpen(d)));
     this.applySettings();
     if (splashWanted(location.search)) this.playIntroSound();
@@ -273,7 +276,8 @@ export class App implements AppServices {
         new LevelScreen(this, {
           level,
           mode: 'campaign',
-          title: `${t('common.level', { n: level.index + 1 })}  ${room}`,
+          title: `${t('common.level', { n: level.index + 1 })}  ${level.hard ? t('level.hard') : room}`,
+          hard: level.hard === true,
           subtitle: room,
           customer: { look, name: copy.customer, line: copy.lines[position % copy.lines.length] },
           story:

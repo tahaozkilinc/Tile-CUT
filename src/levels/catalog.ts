@@ -54,3 +54,11 @@ export async function campaignRoomKinds(): Promise<RoomKind[]> {
     return typeof kind === 'string' && ROOM_KINDS.has(kind) ? (kind as RoomKind) : 'bathroom';
   });
 }
+
+/** Which campaign levels are a house's hard finale, read straight from the file. */
+export async function campaignHardLevels(): Promise<boolean[]> {
+  const { levels } = await campaignFile();
+  return levels.map(
+    (raw) => typeof raw === 'object' && raw !== null && (raw as { hard?: unknown }).hard === true,
+  );
+}

@@ -5,14 +5,18 @@ import { TOOL_ORDER } from './types';
 
 export const LEVELS_PER_HOUSE = 6;
 export const HOUSE_COUNT = 35;
-/** The original campaign; houses after it are the master houses, harder than the curve's end. */
-const CORE_LENGTH = 150;
 const MASTER_FROM_HOUSE = 25;
 /** Master houses: one spare cut per slab and no spare slab. */
 const SLACK_MASTER = 1;
 export const CAMPAIGN_LENGTH = LEVELS_PER_HOUSE * HOUSE_COUNT;
-/** Every fifth level is a short, easy breather after a run of harder ones. */
-const BREATHER_PERIOD = 5;
+/**
+ * Every house follows the same shape: a warm-up, two steps up, a short breather, one more step
+ * and a hard finale that is labelled "Hard". Positions are inside the house (0..5).
+ */
+const BREATHER_POSITION = 3;
+const HARD_POSITION = 5;
+/** Difficulty of each position relative to the house's target. */
+const POSITION_SHARE: readonly number[] = [0.88, 0.95, 1.02, 0.72, 1.08, 1.2];
 const CAMPAIGN_SEED = 'fayans-ustasi-campaign-v1';
 const BASE_SLOTS = 3;
 /** The first house keeps rooms tiny while the coach cards explain the basics. */
@@ -23,7 +27,7 @@ const HOUSES_PER_EXTRA_SLOT = 4;
 const GENTLE_WAVE_HOUSES = 4;
 const MAX_SLOTS = 10;
 /** Extra slots by position inside a house: a gentle wave of longer and shorter rooms. */
-const SLOT_WAVE: readonly number[] = [0, 1, 1, 0, 2, 1];
+const SLOT_WAVE: readonly number[] = [0, 1, 1, 0, 1, 2];
 const FULL_SLOT_SHARE_MIN = 0.1;
 const FULL_SLOT_SHARE_MAX = 0.3;
 const CUT_LIMIT_CHANCE = 0.45;
@@ -56,15 +60,18 @@ const TILING_CHANCE = 0.45;
 /** Levels over which a newly introduced tiling grows from rare to its full share. */
 const TILING_RAMP_LEVELS = 30;
 /**
- * Difficulty target: the cap rises smoothly from START to START + RISE over the campaign, so every
- * house is a little harder than the one before and no level jumps far ahead of its neighbours.
+ * Difficulty target: rises smoothly from START to START + RISE over the whole campaign, so every
+ * house is a little harder than the one before. Each level must land in a band around its target,
+ * neither far above it (a wall) nor far below it (a walkover).
  */
-const DIFFICULTY_START = 5;
-const DIFFICULTY_RISE = 15;
-const DIFFICULTY_CURVE = 1.15;
-/** Breathers and levels that teach something new stay well under the curve. */
-const BREATHER_DIFFICULTY_SHARE = 0.6;
-const INTRO_DIFFICULTY_SHARE = 0.75;
+const DIFFICULTY_START = 3.5;
+const DIFFICULTY_RISE = 16.5;
+const DIFFICULTY_CURVE = 0.8;
+/** Levels that teach something new sit a little under the curve. */
+const INTRO_DIFFICULTY_SHARE = 0.8;
+/** Accepted band around the target. */
+const BAND_LOW = 0.84;
+const BAND_HIGH = 1.12;
 /** Room shapes whose straight walls suit the special tilings (round obstacles would crowd them). */
 const TILING_ARCHETYPES: readonly Archetype[] = ['rect', 'lshape', 'slanted', 'columns'];
 /** Octagon and cabochon gaps take four cuts each, so their rooms stay small. */
@@ -301,12 +308,34 @@ function tilingsBefore(levelIndex: number): { tiling: Tiling; at: number }[] {
   return found;
 }
 
-/** Highest difficulty score a level should reach, following the campaign's smooth curve. */
-export function difficultyCap(index: number, breather: boolean, intro: boolean): number {
-  const progress = index / (CORE_LENGTH - 1);
-  const target = DIFFICULTY_START + DIFFICULTY_RISE * progress ** DIFFICULTY_CURVE;
-  const share = breather ? BREATHER_DIFFICULTY_SHARE : intro ? INTRO_DIFFICULTY_SHARE : 1;
-  return Math.round(target * share * 10) / 10;
+export type LevelKind = 'normal' | 'breather' | 'hard' | 'intro';
+
+/** Difficulty score a level should land near, following the campaign's smooth curve. */
+export function difficultyTarget(index: number, kind: LevelKind): number {
+  const progress = index / (CAMPAIGN_LENGTH - 1);
+  const curve = DIFFICULTY_START + DIFFICULTY_RISE * progress ** DIFFICULTY_CURVE;
+  const position = index % LEVELS_PER_HOUSE;
+  const share =
+    kind === 'intro'
+      ? INTRO_DIFFICULTY_SHARE
+      : kind === 'breather'
+        ? POSITION_SHARE[BREATHER_POSITION]
+        : kind === 'hard'
+          ? POSITION_SHARE[HARD_POSITION]
+          : POSITION_SHARE[position] === POSITION_SHARE[BREATHER_POSITION]
+            ? 1
+            : POSITION_SHARE[position];
+  return Math.round(curve * share * 10) / 10;
+}
+
+/** Highest difficulty score a level may reach. */
+export function difficultyCap(index: number, kind: LevelKind): number {
+  return Math.round(difficultyTarget(index, kind) * BAND_HIGH * 10) / 10;
+}
+
+/** Lowest difficulty score a level should reach. */
+export function difficultyFloor(index: number, kind: LevelKind): number {
+  return Math.round(difficultyTarget(index, kind) * BAND_LOW * 10) / 10;
 }
 
 /**
@@ -362,11 +391,14 @@ export function campaignParams(index: number): LevelParams {
   const seed = hashSeed(CAMPAIGN_SEED, index);
   const rng = new Rng(seed);
   const tools = toolsUpTo(houseIndex);
-  const breather = index % BREATHER_PERIOD === BREATHER_PERIOD - 1;
   const toolIntro = position === 0 && house.unlocks ? house.unlocks : null;
   const mechanicIntro = house.introductions?.[position] ?? null;
   const tilingIntro = toolIntro || mechanicIntro ? null : (house.tilings?.[position] ?? null);
   const introduces = toolIntro ?? mechanicIntro ?? tilingIntro;
+  // The first house is the tutorial: a gentle climb with no breather and no hard finale.
+  const breather = houseIndex > 0 && position === BREATHER_POSITION && !introduces;
+  const hard = houseIndex > 0 && position === HARD_POSITION && !introduces;
+  const kind: LevelKind = introduces ? 'intro' : breather ? 'breather' : hard ? 'hard' : 'normal';
 
   const archetype: Archetype =
     toolIntro !== null
@@ -460,7 +492,9 @@ export function campaignParams(index: number): LevelParams {
     spareSlabs,
     introduces,
     breather,
-    maxDifficulty: difficultyCap(index, breather, !!introduces),
+    hard,
+    minDifficulty: index === 0 ? undefined : difficultyFloor(index, kind),
+    maxDifficulty: difficultyCap(index, kind),
   };
 }
 

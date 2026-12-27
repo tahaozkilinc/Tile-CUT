@@ -131,4 +131,6 @@ export interface LevelDef {
   /** Mechanic introduced by this level, if any; the UI shows a short tutorial card. */
   readonly introduces: Mechanic | ToolId | Tiling | null;
   readonly breather: boolean;
+  /** The house's finale, labelled "Hard". Optional so older level files still load. */
+  readonly hard?: boolean;
 }

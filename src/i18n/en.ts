@@ -76,9 +76,14 @@ export const en: Messages = {
   'oom.restart': 'Start over',
 
   'hint.thinking': 'The master is thinking...',
+  'level.hard': 'Hard level',
+  'level.hardTag': 'HARD',
+  'level.hardIntro': 'Hard level! Plan your cuts before you start.',
+  'cut.finish': 'Out past here: cut done',
   'energy.title': 'Out of energy',
   'energy.label': 'Energy {n}/{max}',
-  'energy.text': 'Each level uses one energy. It refills by itself: one point every 12 minutes, a full bar in one hour.',
+  'energy.text':
+    'Each level uses one energy. It refills by itself: one point every 12 minutes, a full bar in one hour.',
   'energy.next': 'Next energy in {time}',
   'energy.full': 'Energy is full!',
   'energy.wait': 'Wait',
@@ -86,7 +91,8 @@ export const en: Messages = {
   'energy.buy': 'Fill up ({n} coins)',
   'energy.noCoins': 'Not enough coins.',
   'energy.notifyTitle': 'Your energy is full!',
-  'energy.notifyBody': 'The tiles are waiting for you, master. A customer is at the door: ready for a perfect cut?',
+  'energy.notifyBody':
+    'The tiles are waiting for you, master. A customer is at the door: ready for a perfect cut?',
   'hint.discard': 'The bench is full: throw this piece in the bin to bring the next slab.',
   'hint.none': 'No suggestion right now, pick a piece and try',
   'hint.left': '{n} hints',

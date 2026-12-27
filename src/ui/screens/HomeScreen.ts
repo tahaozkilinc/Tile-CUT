@@ -207,16 +207,19 @@ export class HomeScreen implements Screen {
         : isNext
           ? t('home.roomOpen', { n: index + 1, room })
           : t('home.roomLocked', { n: index + 1 });
+      const fullLabel = app.campaign.isHard(index) ? `${label}, ${t('level.hard')}` : label;
+      const hard = app.campaign.isHard(index);
       const node = h(
         'button',
         {
-          class: `room-node${record ? ' is-done' : ''}${isNext ? ' is-next' : ''}${open ? '' : ' is-locked'}`,
-          attrs: { type: 'button', 'aria-label': label, ...(open ? {} : { 'aria-disabled': 'true' }) },
+          class: `room-node${record ? ' is-done' : ''}${isNext ? ' is-next' : ''}${open ? '' : ' is-locked'}${hard ? ' is-hard' : ''}`,
+          attrs: { type: 'button', 'aria-label': fullLabel, ...(open ? {} : { 'aria-disabled': 'true' }) },
           on: { click: () => open && app.nav.campaign(index) },
         },
         open
           ? h('span', { class: 'room-node__num', text: String(index + 1) })
           : icon('lock', 'room-node__lock'),
+        hard ? h('span', { class: 'room-node__hard', text: t('level.hardTag') }) : null,
       );
       // Stars sit under the node (not on it), with an empty row kept for unplayed rooms so the
       // nodes of a house stay on one line.

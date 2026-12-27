@@ -48,6 +48,13 @@ const TAP_MAX_MS = 900;
 const MIN_CUT_PX = 24;
 /** Lifting within this distance of the start dot calls a cut off (a fingertip is wide). */
 const CANCEL_PX = 44;
+/**
+ * Finish zone: once the line has been inside the tile, carrying the finger this far past the
+ * tile's edge (tile units) ends the cut there, without lifting. The zone is drawn around the tile.
+ */
+const FINISH_MARGIN = 0.16;
+/** A sample this deep inside the tile's box counts as having entered it. */
+const FINISH_ENTER_INSET = 0.03;
 /** Pulling the finger back below this share of the farthest point reached also calls it off. */
 const CANCEL_RETRACT_SHARE = 0.55;
 /** ...or travel this far in all (CSS px): a small closed loop around a pipe stays close to its start. */
@@ -96,6 +103,8 @@ export interface GameContext {
     label(text: string | null, x?: number, y?: number, good?: boolean): void;
     /** Marks where the current cut started (fixed, it does not follow the finger); no args hides it. */
     mark(x?: number, y?: number): void;
+    /** Frames the finish zone (client px): past this frame the cut ends. No rect hides it. */
+    zone(rect?: { x: number; y: number; w: number; h: number }, reached?: boolean): void;
     announce(text: string): void;
   };
   readonly onHud: (hud: HudState) => void;
@@ -122,6 +131,10 @@ interface Stroke {
   lastY: number;
   /** Drag only: mesh position minus the pointer's bench point, in bench units. */
   grab: THREE.Vector3 | null;
+  /** Cut only: the line has been inside the tile. */
+  entered: boolean;
+  /** Cut only: index of the first sample in the finish zone, once reached. */
+  finishAt: number;
   /** Drag only: the gap the carried piece would go into, shown while it is over the room. */
   target: Placement | null;
 }
@@ -509,11 +522,16 @@ export class GameController {
       lastY: e.clientY,
       grab: null,
       target: null,
+      entered: false,
+      finishAt: -1,
     };
     this.ctx.view.canvas.setPointerCapture(e.pointerId);
     if (mode === 'cut') {
       this.addSample(e);
-      if (this.activeId) this.ctx.overlay.mark(e.clientX, e.clientY);
+      if (this.activeId) {
+        this.ctx.overlay.mark(e.clientX, e.clientY);
+        this.showFinishZone(false);
+      }
       this.lastFitAt = 0;
       this.lastScore = null;
       this.lastGrade = null;
@@ -540,7 +558,52 @@ export class GameController {
     }
     const events = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e];
     for (const ce of events.length > 0 ? events : [e]) this.addSample(ce);
+    if (s.finishAt >= 0) {
+      this.finishInZone(s);
+      return;
+    }
     this.previewDirty = true;
+  }
+
+  /** The finger crossed into the finish zone: cut along the line drawn so far, as if lifted. */
+  private finishInZone(s: Stroke): void {
+    s.samples.length = s.finishAt + 1;
+    this.stroke = null;
+    this.strokeGuide = null;
+    this.ctx.overlay.label(null);
+    this.ctx.overlay.mark();
+    this.ctx.overlay.zone(undefined, true);
+    this.cutLine.hide();
+    this.restoreHighlight();
+    if (!longEnough(s)) return;
+    // The preview of the line as drawn up to the edge is what the player saw.
+    const seen = this.lastCut;
+    this.lastCut = null;
+    this.ctx.haptics.play('select');
+    void this.commitCut(s.samples, seen);
+  }
+
+  /** Frames the active tile's finish zone on screen. */
+  private showFinishZone(reached: boolean): void {
+    const id = this.activeId;
+    const piece = id ? this.session.piece(id) : undefined;
+    if (!id || !piece) return;
+    const b = shapeBounds(piece.shape);
+    const m = FINISH_MARGIN;
+    const corners = [
+      vec(b.minX - m, b.minY - m),
+      vec(b.maxX + m, b.minY - m),
+      vec(b.maxX + m, b.maxY + m),
+      vec(b.minX - m, b.maxY + m),
+    ]
+      .map((p) => this.localToClient(id, p))
+      .filter((p): p is { x: number; y: number } => p !== null);
+    if (corners.length < 4) return;
+    const xs = corners.map((p) => p.x);
+    const ys = corners.map((p) => p.y);
+    const x = Math.min(...xs);
+    const y = Math.min(...ys);
+    this.ctx.overlay.zone({ x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y }, reached);
   }
 
   private onUp(e: PointerEvent): void {
@@ -551,6 +614,8 @@ export class GameController {
     this.strokeGuide = null;
     this.ctx.overlay.label(null);
     this.ctx.overlay.mark();
+    this.ctx.overlay.zone();
+    if (s.mode === 'cut' && s.finishAt >= 0) s.samples.length = s.finishAt + 1;
     this.cutLine.hide();
     this.restoreHighlight();
     const isTap = !s.moved && performance.now() - s.startTime < TAP_MAX_MS;
@@ -583,6 +648,7 @@ export class GameController {
     this.cutLine.hide();
     this.ctx.overlay.label(null);
     this.ctx.overlay.mark();
+    this.ctx.overlay.zone();
     this.restoreHighlight();
     if (s?.mode === 'drag' && s.grab && !this.disposed) void this.arrangeBench(0.25);
   }
@@ -692,7 +758,15 @@ export class GameController {
     if (!world) return;
     const p = this.bench.toPieceLocal(mesh, world);
     const last = s.samples[s.samples.length - 1];
-    if (!last || distance(last, p) >= SAMPLE_SPACING) s.samples.push(p);
+    if (last && distance(last, p) < SAMPLE_SPACING) return;
+    s.samples.push(p);
+    if (s.finishAt >= 0 || !this.activeId) return;
+    const piece = this.session.piece(this.activeId);
+    if (!piece) return;
+    const b = shapeBounds(piece.shape);
+    const outside = Math.max(b.minX - p.x, p.x - b.maxX, b.minY - p.y, p.y - b.maxY);
+    if (outside <= -FINISH_ENTER_INSET) s.entered = true;
+    else if (s.entered && outside >= FINISH_MARGIN) s.finishAt = s.samples.length - 1;
   }
 
   private async onTap(pieceId: string | null): Promise<void> {

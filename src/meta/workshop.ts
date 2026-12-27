@@ -52,6 +52,9 @@ export function workshopParams(run: WorkshopRun, unlocked: number): LevelParams 
     seed: hashString(`workshop:${run.seed}:${run.round}`),
     introduces: null,
     breather: (run.round + 1) % BREATHER_EVERY === 0,
+    hard: false,
+    // Rooms are made on the phone during play: only the cap applies, so a room never takes long.
+    minDifficulty: undefined,
   };
 }
 

@@ -77,9 +77,14 @@ export const tr = {
   'oom.restart': 'Baştan başla',
 
   'hint.thinking': 'Usta düşünüyor...',
+  'level.hard': 'Zor bölüm',
+  'level.hardTag': 'ZOR',
+  'level.hardIntro': 'Zor bölüm! Kesmeden önce planını yap.',
+  'cut.finish': 'Buradan çık: kesim biter',
   'energy.title': 'Enerji bitti',
   'energy.label': 'Enerji {n}/{max}',
-  'energy.text': 'Her bölüm bir enerji harcar. Enerji kendiliğinden dolar: 12 dakikada bir puan, bir saatte tam dolu.',
+  'energy.text':
+    'Her bölüm bir enerji harcar. Enerji kendiliğinden dolar: 12 dakikada bir puan, bir saatte tam dolu.',
   'energy.next': 'Sonraki enerji {time} sonra',
   'energy.full': 'Enerji dolu!',
   'energy.wait': 'Bekle',
@@ -87,7 +92,8 @@ export const tr = {
   'energy.buy': 'Doldur ({n} altın)',
   'energy.noCoins': 'Yeterli altın yok.',
   'energy.notifyTitle': 'Enerjin doldu!',
-  'energy.notifyBody': 'Fayanslar seni bekliyor usta. Kapıda yeni bir müşteri var: kusursuz bir kesime hazır mısın?',
+  'energy.notifyBody':
+    'Fayanslar seni bekliyor usta. Kapıda yeni bir müşteri var: kusursuz bir kesime hazır mısın?',
   'hint.discard': 'Tezgah dolu: yeni plaka gelsin diye bu parçayı çöpe at.',
   'hint.none': 'Şu an bir öneri yok, bir parça seçip dene',
   'hint.left': '{n} ipucu',

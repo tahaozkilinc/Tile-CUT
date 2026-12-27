@@ -29,6 +29,8 @@ export interface LevelScreenOptions {
   readonly mode: 'campaign' | 'workshop';
   readonly title: string;
   readonly subtitle?: string;
+  /** A house's hard finale: the title shows a red tag and a short warning opens the level. */
+  readonly hard?: boolean;
   /** The customer and what they say when the level opens. */
   readonly customer?: { readonly look: CustomerLook; readonly name: string; readonly line: string };
   /** Story card shown once per save before the level (the first room of a house). */
@@ -111,6 +113,7 @@ export class LevelScreen implements Screen {
   private readonly comboChip: HTMLElement;
   private readonly cutLabel: HTMLElement;
   private readonly cutStart: HTMLElement;
+  private readonly cutZone: HTMLElement;
   private readonly toolButtons = new Map<ToolId, HTMLButtonElement>();
   private readonly scrapBtn: HTMLButtonElement;
   private readonly hintBtn: HTMLButtonElement;
@@ -134,6 +137,11 @@ export class LevelScreen implements Screen {
     this.comboChip = h('div', { class: 'chip chip--combo is-hidden', attrs: { 'aria-hidden': 'true' } });
     this.cutLabel = h('div', { class: 'cut-label', attrs: { 'aria-hidden': 'true' } });
     this.cutStart = h('div', { class: 'cut-start', attrs: { 'aria-hidden': 'true' } });
+    this.cutZone = h(
+      'div',
+      { class: 'cut-zone', attrs: { 'aria-hidden': 'true' } },
+      h('span', { class: 'cut-zone__tag', text: t('cut.finish') }),
+    );
 
     const pause = button({
       icon: 'pause',
@@ -149,7 +157,7 @@ export class LevelScreen implements Screen {
       h(
         'div',
         { class: 'hud__title' },
-        h('div', { class: 'hud__name', text: options.title }),
+        h('div', { class: `hud__name${options.hard ? ' is-hard' : ''}`, text: options.title }),
         h(
           'div',
           {
@@ -222,6 +230,7 @@ export class LevelScreen implements Screen {
       hud,
       bubble,
       toolbar,
+      this.cutZone,
       this.cutStart,
       this.cutLabel,
     );
@@ -244,6 +253,7 @@ export class LevelScreen implements Screen {
         float: (x, y, text, tone) => floatText(x, y, text, tone),
         label: (text, x, y, good) => this.showLabel(text, x, y, good),
         mark: (x, y) => this.showStart(x, y),
+        zone: (rect, reached) => this.showZone(rect, reached),
         announce,
       },
       onHud: (state) => this.updateHud(state),
@@ -263,6 +273,7 @@ export class LevelScreen implements Screen {
     await this.showIntro();
     if (this.disposed) return;
     this.showBubble();
+    if (this.options.hard) toast(t('level.hardIntro'), 'warn', 2600);
     await this.game.start();
   }
 
@@ -451,6 +462,26 @@ export class LevelScreen implements Screen {
         className: 'panel--menu',
       });
     }, CUTS_WINDOW_DELAY_MS);
+  }
+
+  /** The finish frame around the tile: carry the finger past it to end the cut. */
+  private showZone(rect?: { x: number; y: number; w: number; h: number }, reached = false): void {
+    if (!rect) {
+      if (reached) {
+        this.cutZone.classList.add('is-reached');
+        window.setTimeout(() => this.cutZone.classList.remove('is-on', 'is-reached'), 260);
+      } else {
+        this.cutZone.classList.remove('is-on', 'is-reached');
+      }
+      return;
+    }
+    const a = clientToLocal(this.root, rect.x, rect.y);
+    const b = clientToLocal(this.root, rect.x + rect.w, rect.y + rect.h);
+    this.cutZone.style.transform = `translate(${Math.round(a.x)}px, ${Math.round(a.y)}px)`;
+    this.cutZone.style.width = `${Math.round(b.x - a.x)}px`;
+    this.cutZone.style.height = `${Math.round(b.y - a.y)}px`;
+    this.cutZone.classList.toggle('is-reached', reached);
+    this.cutZone.classList.add('is-on');
   }
 
   private showStart(x?: number, y?: number): void {
