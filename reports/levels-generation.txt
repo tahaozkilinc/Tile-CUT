@@ -1,7 +1,7 @@
 Fayans Ustasi - Generation report
 Levels: 210
 Solved by solver: 210 / 210
-Discarded candidate levels (unsolved or over the difficulty target): 2213
+Discarded candidate levels (unsolved or over the difficulty target): 2216
 Levels generated from a relaxed plan: 0
 
 id    hs  archetype  room        tools mechanics                  slots slabs  par  waste  diff  sec nodes  solved
@@ -211,7 +211,7 @@ c203  34  pool       poolside    4     cutLimit                      10     8   
 c204  34  pipes      garden      4     cutLimit                      10     8    9    11%  20.8   78    11  YES
 c205  35  hamam      hamam       4     cutLimit                      10     9    8    24%  16.4   71    10  YES
 c206  35  pool       poolside    4     thickness,cutLimit            10     6   11    31%  19.9   85     9  YES
-c207  35  courtyard  courtyard   4     cutLimit,thickness,pattern    10     8   11    36%  23.6   87    10  YES
+c207  35  courtyard  courtyard   4     cutLimit,thickness,pattern    10     8    9    42%  20.5   78    10  YES
 c208  35  beams      livingRoom  4     -                             10    10    8    12%  13.3   69    10  YES  breather
 c209  35  slanted    livingRoom  4     thickness,cutLimit            10     4   12    34%  19.7   85     9  YES
 c210  35  lshape     bathroom    4     cat,glass,cutLimit            10     5   10    24%  19.2   78     9  YES
@@ -251,9 +251,9 @@ Difficulty by house (mean score, mean estimated seconds):
   house 32: score  17.3  seconds  74
   house 33: score  17.8  seconds  79
   house 34: score  17.7  seconds  74
-  house 35: score  18.7  seconds  79
+  house 35: score  18.2  seconds  78
 
 Breather levels easier than the 4 levels before them: 31 / 31
 Estimated length: short (<=35 s) 48, medium 54, long (>=55 s) 108
 
-Total generation time: 428.1 s
+Total generation time: 450.2 s

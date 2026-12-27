@@ -5,11 +5,14 @@ import { CAMPAIGN_LENGTH, campaignParams, houseOfLevel } from '../src/levels/cam
 import type { GeneratedLevel, LevelParams } from '../src/levels/generator';
 import { generateLevel, isGenerated } from '../src/levels/generator';
 import { serializeLevel } from '../src/levels/serialize';
+import { followsHints } from './hintReplay';
 import { formatReport } from './levelReport';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT = resolve(root, 'src/levels/data/campaign.json');
 const REPORT = resolve(root, 'reports/levels-generation.txt');
+/** Seeds tried per variant before relaxing the level further. */
+const HINT_RETRIES = 3;
 
 /** Easier variants tried, in order, if a level cannot be generated as planned. */
 function relaxations(params: LevelParams): LevelParams[] {
@@ -48,9 +51,20 @@ for (let index = 0; index < CAMPAIGN_LENGTH; index++) {
   let failedAttempts = 0;
   let found: Row | null = null;
   const variants = relaxations(campaignParams(index));
-  for (let v = 0; v < variants.length && !found; v++) {
-    const result = generateLevel(variants[v]);
-    if (isGenerated(result)) {
+  // A level whose hint goes quiet halfway (after one correct cut) is made again from another seed.
+  const tries = variants.flatMap((params, v) =>
+    Array.from({ length: HINT_RETRIES }, (_, r) => ({
+      v,
+      params: r === 0 ? params : { ...params, seed: (params.seed + r * 0x9e3779b1) >>> 0 },
+    })),
+  );
+  for (let k = 0; k < tries.length && !found; k++) {
+    const { v, params } = tries[k];
+    const result = generateLevel(params);
+    if (isGenerated(result) && !followsHints(result.level)) {
+      failedAttempts += result.attempts;
+      console.info(`${result.level.id} hint replay got stuck, trying another seed`);
+    } else if (isGenerated(result)) {
       failedAttempts += result.attempts - 1;
       found = { generated: result, relaxed: v, failedAttempts, ms: performance.now() - t0 };
     } else {
