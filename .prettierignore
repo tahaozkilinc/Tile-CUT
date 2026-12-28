@@ -1,0 +1,8 @@
+dist
+node_modules
+shots
+reports
+src/levels/data
+package-lock.json
+android
+ios

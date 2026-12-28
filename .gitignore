@@ -1,0 +1,12 @@
+node_modules
+dist
+test-results
+playwright-report
+*.log
+.DS_Store
+# Signing material never goes into git.
+*.jks
+*.keystore
+keystore.properties
+release/
+__pycache__/

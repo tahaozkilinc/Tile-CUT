@@ -1,0 +1,194 @@
+# Builds the iOS app on a macOS runner.
+# - Without the App Store Connect secrets it only checks that the app compiles (simulator build).
+# - With them it archives, signs (automatic signing through the API key) and exports an
+#   App Store IPA, keeps it as a workflow artifact and uploads it to TestFlight.
+# To run it again after adding the secrets: Actions > iOS build > latest run > Re-run all jobs,
+# or push any change to ios/, src/ or this file.
+#
+# Secrets (Settings > Secrets and variables > Actions):
+#   APPLE_TEAM_ID   10-character Team ID (developer.apple.com > Membership)
+#   ASC_KEY_ID      App Store Connect API key id
+#   ASC_ISSUER_ID   App Store Connect issuer id
+#   ASC_KEY_P8      full text of the AuthKey_XXXX.p8 file (Admin role key)
+name: iOS build
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_to_testflight:
+        description: 'Upload the IPA to App Store Connect (TestFlight)'
+        type: boolean
+        default: true
+  push:
+    branches: [claude/modest-meitner-jr4j7a]
+    paths: ['ios/**', 'src/**', 'package.json', 'scripts/ios-signing.py', '.github/workflows/ios.yml']
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Intel macOS: the arm64 pool has been refusing jobs for lack of capacity.
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    defaults:
+      run:
+        # pipefail: a failing xcodebuild must fail its step even when piped into tail.
+        shell: bash -eo pipefail {0}
+    env:
+      HAS_SIGNING: ${{ secrets.ASC_KEY_P8 != '' && secrets.APPLE_TEAM_ID != '' }}
+      # Every App Store upload needs a higher build number; the run number always grows.
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Pick the newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Build the web game and sync it into the iOS project
+        run: |
+          npm ci
+          npm run build:store
+          npx cap sync ios
+
+      - name: Compile check (simulator, unsigned)
+        if: env.HAS_SIGNING != 'true'
+        working-directory: ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 60
+          echo "No signing secrets: compiled only. Add the App Store Connect secrets to get an IPA." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Write the API key
+        if: env.HAS_SIGNING == 'true'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8"
+          chmod 600 "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8"
+
+      # Signing without a Mac or a registered iPhone: a temporary distribution certificate and
+      # App Store profile are made through the App Store Connect API (scripts/ios-signing.py)
+      # and removed again at the end of the run.
+      - name: Create signing certificate and profile
+        if: env.HAS_SIGNING == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          BUNDLE_ID: com.fayansustasi.app
+        run: |
+          python3 -m pip install --quiet --break-system-packages pyjwt cryptography
+          export ASC_KEY_PATH="$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8"
+          python3 scripts/ios-signing.py setup
+
+      - name: Use manual signing for the app target
+        if: env.HAS_SIGNING == 'true'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          python3 - <<'PY'
+          import os
+          p = 'ios/App/App.xcodeproj/project.pbxproj'
+          s = open(p).read()
+          team = os.environ['APPLE_TEAM_ID']
+          name = os.environ['PROFILE_NAME']
+          s = s.replace(
+              'CODE_SIGN_STYLE = Automatic;',
+              'CODE_SIGN_STYLE = Manual;\n\t\t\t\tCODE_SIGN_IDENTITY = "Apple Distribution";\n'
+              f'\t\t\t\tDEVELOPMENT_TEAM = {team};\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "{name}";',
+          )
+          open(p, 'w').write(s)
+          PY
+
+      - name: Archive (signed)
+        if: env.HAS_SIGNING == 'true'
+        working-directory: ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -derivedDataPath build/dd \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            archive | tail -n 80
+          test -d "$RUNNER_TEMP/App.xcarchive"
+
+      - name: Export the App Store IPA
+        if: env.HAS_SIGNING == 'true'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          write_options() {
+            cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>provisioningProfiles</key>
+            <dict><key>com.fayansustasi.app</key><string>${PROFILE_NAME}</string></dict>
+            <key>destination</key><string>$1</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          PLIST
+          }
+          write_options export
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportPath "$RUNNER_TEMP/ipa" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
+          ls -la "$RUNNER_TEMP/ipa"
+
+      - name: Upload to TestFlight
+        if: env.HAS_SIGNING == 'true' && (github.event_name != 'workflow_dispatch' || inputs.upload_to_testflight)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          sed -i '' 's#<string>export</string>#<string>upload</string>#' "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportPath "$RUNNER_TEMP/upload" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "Uploaded build $BUILD_NUMBER to App Store Connect (TestFlight)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the IPA
+        if: env.HAS_SIGNING == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: FayansUstasi-ios-${{ github.run_number }}
+          path: ${{ runner.temp }}/ipa/*.ipa
+          retention-days: 30
+
+      - name: Remove the temporary certificate and profile
+        if: always() && env.HAS_SIGNING == 'true'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          export ASC_KEY_PATH="$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8"
+          python3 scripts/ios-signing.py cleanup || true
+
+      - name: Remove the API key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"
