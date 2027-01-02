@@ -308,7 +308,9 @@ export class RoomView {
     this.track(cap, face);
     const geometries: THREE.BufferGeometry[] = [];
     const n = outline.length;
-    let windowPlaced = false;
+    // The window goes on the back wall that faces the camera most squarely (a long straight one
+    // rather than a slanted corner).
+    let windowWall: { a: Vec2; b: Vec2; len: number; score: number } | null = null;
     for (let i = 0; i < n; i++) {
       const a = outline[i];
       const b = outline[(i + 1) % n];
@@ -333,11 +335,12 @@ export class RoomView {
         uv.setXY(k, along + across, pos.getY(k) * 1.0);
       }
       geometries.push(g);
-      if (back && len >= WINDOW_MIN_WALL && !windowPlaced) {
-        windowPlaced = true;
-        this.buildWindow(a, b, len);
+      const score = ny * len;
+      if (back && len >= WINDOW_MIN_WALL && (!windowWall || score > windowWall.score + 1e-6)) {
+        windowWall = { a, b, len, score };
       }
     }
+    if (windowWall) this.buildWindow(windowWall.a, windowWall.b, windowWall.len);
     const merged = mergeByGroups(geometries);
     for (const g of geometries) g.dispose();
     const mesh = new THREE.Mesh(merged, [cap, face]);
@@ -352,12 +355,16 @@ export class RoomView {
     const height = 0.5;
     const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     const angle = Math.atan2(b.y - a.y, b.x - a.x);
+    // Outward wall normal in plan; the window stands just inside the wall along it.
+    const nx = (b.y - a.y) / len;
+    const ny = -(b.x - a.x) / len;
     const frame = new RoundedBoxGeometry(width + 0.12, height + 0.12, 0.05, 2, 0.04);
     const glass = new RoundedBoxGeometry(width, height, 0.06, 2, 0.03);
     const bar = new THREE.BoxGeometry(0.04, height, 0.07);
     const place = (g: THREE.BufferGeometry, z: number): void => {
-      g.rotateY(-angle);
-      g.translate(mid.x, BACK_WALL_HEIGHT * 0.58, -mid.y + z);
+      // Plan (x, y) maps to world (x, -z), so the wall's direction is a rotation by +angle.
+      g.rotateY(angle);
+      g.translate(mid.x - nx * z, BACK_WALL_HEIGHT * 0.58, -(mid.y - ny * z));
     };
     place(frame, 0.01);
     place(glass, 0.02);
