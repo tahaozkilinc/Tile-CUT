@@ -4,6 +4,15 @@ name: App Store screenshots
 
 on:
   workflow_dispatch:
+    inputs:
+      submit:
+        description: 'Send the version to App Review afterwards'
+        type: boolean
+        default: false
+      wait_build:
+        description: 'Wait for the newest build to finish processing'
+        type: boolean
+        default: false
   # After every iOS build: wait for App Store Connect to process it, then attach it.
   workflow_run:
     workflows: ['iOS build']
@@ -27,7 +36,7 @@ jobs:
         env:
           PRIVACY_URL: https://sqfrtcdzylhpplzboamh.supabase.co/functions/v1/tilecut/privacy
           SUPPORT_URL: https://sqfrtcdzylhpplzboamh.supabase.co/functions/v1/tilecut/support
-          WAIT_BUILD: ${{ github.event_name == 'workflow_run' && '1' || '' }}
+          WAIT_BUILD: ${{ (github.event_name == 'workflow_run' || inputs.wait_build) && '1' || '' }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -43,3 +52,6 @@ jobs:
           fi
           ASC_KEY_PATH="$RUNNER_TEMP/asc/AuthKey.p8" python3 scripts/asc-metadata.py
           ASC_KEY_PATH="$RUNNER_TEMP/asc/AuthKey.p8" python3 scripts/asc-review-notes.py
+          if [ "${{ inputs.submit }}" = true ]; then
+            ASC_KEY_PATH="$RUNNER_TEMP/asc/AuthKey.p8" python3 scripts/asc-submit.py
+          fi
