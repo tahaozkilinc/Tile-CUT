@@ -36,6 +36,21 @@ EN_TEXT = {
     "Short levels, relaxing play. Measure, cut, tile!",
     "keywords": "tile,cut,puzzle,master,floor,home,renovation,ceramic,brain,relaxing,offline,makeover",
 }
+WHATS_NEW = {
+    "tr": "- Zorluk artık her evde düzenli artıyor; her evin son bölümü ZOR olarak işaretli\n"
+    "- Kesimi bitirme alanı: parmağını fayansın etrafındaki çerçevenin dışına çıkar, kesim hemen biter\n"
+    "- 210 bölüm, 35 ev\n"
+    "- Enerji sistemi ve enerji dolunca hatırlatma\n"
+    "- Açılış sesi ve hata düzeltmeleri",
+    "en": "- Difficulty now rises evenly through every home; the last level of each home is marked HARD\n"
+    "- Finish zone: carry your finger out past the frame around the tile and the cut ends right there\n"
+    "- 210 levels across 35 homes\n"
+    "- Energy with a reminder when it is full again\n"
+    "- Opening sound and bug fixes",
+}
+# With UPDATE_TEXT set (when sending a new version to review) the store texts are brought up to
+# date even where they are already filled in, since a live version keeps its old texts.
+UPDATE_TEXT = bool(os.environ.get("UPDATE_TEXT"))
 problems: list[str] = []
 
 
@@ -98,6 +113,8 @@ def main() -> None:
 
     versions = call("GET", f"/apps/{app_id}/appStoreVersions?filter[platform]=IOS&limit=20")["data"]
     version = next(v for v in versions if v["attributes"]["appStoreState"] in EDITABLE)
+    # An update (a version already went live) needs "What's New" in every language.
+    updating = any(v["attributes"]["appStoreState"] == "READY_FOR_SALE" for v in versions)
     builds = call(
         "GET", f"/builds?filter[app]={app_id}&filter[processingState]=VALID&sort=-uploadedDate&limit=5&include=preReleaseVersion"
     )
@@ -132,7 +149,13 @@ def main() -> None:
     for loc in locs:
         locale = loc["attributes"]["locale"]
         text = TR_TEXT if locale.startswith("tr") else EN_TEXT
-        fill = {k: text[k] for k in ("description", "keywords", "promotionalText") if not loc["attributes"].get(k)}
+        fill = {
+            k: text[k]
+            for k in ("description", "keywords", "promotionalText")
+            if not loc["attributes"].get(k) or (UPDATE_TEXT and loc["attributes"].get(k) != text[k])
+        }
+        if updating and not loc["attributes"].get("whatsNew"):
+            fill["whatsNew"] = WHATS_NEW["tr" if locale.startswith("tr") else "en"]
         if not loc["attributes"].get("supportUrl"):
             if support:
                 fill["supportUrl"] = support
